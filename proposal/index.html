@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Trayectoria docente de Alejandro García Lamazon en ISTEA. Cursos, participación, asistencia y resultados agregados.">
+  <meta name="color-scheme" content="light"><title>Propuesta visual · Actividad docente ISTEA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23132540'/%3E%3Cpath d='M15 42V28h8v14zm13 0V17h8v25zm13 0V23h8v19z' fill='%235ee0c0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/style.css"><script src="assets/data.js" defer></script><script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+<header class="site-header"><a class="institution" href="#main" aria-label="ISTEA, actividad docente"><img src="assets/istea-logo.svg" width="185" height="47" alt="ISTEA"></a><span class="header-divider"></span><span class="site-name">Actividad docente</span><nav aria-label="Secciones"><a href="#main" class="active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15v-4M13 15V7M18 15v-7"/></svg>Resumen</a><a href="#historial"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7l1 2 1-2h7v14h-7l-1 2-1-2H4zM12 7v14"/></svg>Cursos</a><a href="#metodologia"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v.1M12 11v6M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>Metodología</a></nav><div class="profile"><img src="assets/alejandro.png" width="44" height="44" alt="Alejandro García Lamazon"><div><strong>Alejandro García Lamazon</strong><span>Docente · ISTEA</span></div></div></header>
+  <main id="main">
+<section class="page-title"><div><p class="eyebrow">PORTAFOLIO ACADÉMICO · 2020–2026</p><h1>Mi recorrido en ISTEA</h1><p>Cursos, participación y resultados de cursada.</p></div><div class="source-note"><span>Historial institucional</span><strong id="snapshot">Cargando fuente…</strong></div></section>
+    <div id="error" role="alert" hidden></div>
+    <section class="filters" aria-label="Filtros"><label>Año<select id="year"><option value="">Todos los años</option></select></label><label>Materia<select id="subject"><option value="">Todas las materias</option></select></label><label>Carrera / plan<select id="program"><option value="">Todos los planes</option></select></label><button id="reset" type="button">Limpiar filtros</button><span id="selection" aria-live="polite"></span></section>
+    <section class="metrics" id="metrics" aria-label="Indicadores principales" aria-live="polite"></section>
+    <div class="note" id="coverage"></div>
+    <section class="chart-grid">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">EVOLUCIÓN</p><h2>Cursos por año</h2></div></div><div id="timeline" class="chart"></div><p class="caption">Registros administrativos del historial. Un curso puede compartir comisión con otro plan.</p></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">RESULTADOS REGISTRADOS</p><h2>Resultados de cursada</h2></div></div><div id="outcomes"></div><p class="caption">Estado visible en el portal; “Regular” se presenta por separado. No representa necesariamente el examen final.</p></article>
+    </section>
+    <section class="chart-grid second">
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">ÁREAS DE ENSEÑANZA</p><h2>Distribución por materia</h2></div></div><div id="subjects"></div></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">PARTICIPACIÓN</p><h2>Asistencia registrada</h2></div></div><div id="attendance"></div><p class="caption">Media ponderada por inscripción con asistencia disponible. Una misma persona puede participar en varios cursos.</p></article>
+    </section>
+    <section class="panel history" id="historial"><div class="panel-head"><div><p class="eyebrow">EL DETALLE DEL RECORRIDO</p><h2>Historial de cursos</h2></div><button id="export" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Descargar CSV público</button></div><div class="table-wrap"><table><caption class="sr-only">Cursos que coinciden con los filtros seleccionados</caption><thead><tr><th scope="col">Materia / comisión</th><th scope="col">Carrera / plan</th><th scope="col">Período</th><th scope="col">Inscripciones</th><th scope="col">Estado</th></tr></thead><tbody id="course-rows"></tbody></table></div><p class="caption">Los grupos con menos de 10 inscripciones se muestran como “&lt;10”. No se publican nombres, correos, códigos de estudiante, notas individuales ni accesos a Classroom.</p></section>
+    <section class="method" id="metodologia"><p class="eyebrow">TRANSPARENCIA</p><h2>Qué cuentan estos datos</h2><div id="methods"></div><p>Este es un portafolio personal de actividad docente. No es un sitio oficial de ISTEA.</p></section>
+    <footer><span>Observatorio docente · Alejandro García Lamazon</span><span>Datos agregados. Personas protegidas.</span></footer>
+  </main>
+  <dialog id="detail"><button id="close-detail" class="close" type="button" aria-label="Cerrar detalle">Cerrar</button><div id="detail-content"></div></dialog>
+</body></html>

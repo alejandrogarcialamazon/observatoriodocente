@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily ISTEA backup at 04:15 Buenos Aires
+
+[Timer]
+OnCalendar=*-*-* 04:15:00 America/Argentina/Buenos_Aires
+Persistent=true
+AccuracySec=1min
+Unit=istea-backup.service
+
+[Install]
+WantedBy=timers.target

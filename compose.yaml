@@ -1,0 +1,89 @@
+name: istea-docencia
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "5m"
+    max-file: "3"
+services:
+  db:
+    image: postgres:18.6-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: istea
+      POSTGRES_USER: istea_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/owner_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets: [owner_password, reader_password]
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./scripts/init-db.sh:/docker-entrypoint-initdb.d/10-istea.sh:ro
+    networks: [database]
+    shm_size: 128mb
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U istea_owner -d istea"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+    logging: *logging
+  app:
+    platform: linux/arm64
+    build: .
+    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261226-branding2}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    secrets: [reader_password]
+    networks: [database, frontend]
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 64
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+  edge:
+    image: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    ports: ["127.0.0.1:18750:8080"]
+    volumes:
+      - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [frontend, outbound]
+    depends_on:
+      app:
+        condition: service_healthy
+    read_only: true
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 64
+    logging: *logging
+networks:
+  database:
+    internal: true
+  frontend:
+    internal: true
+  outbound: {}
+volumes:
+  pgdata: {}
+  caddydata: {}
+  caddyconfig: {}
+secrets:
+  owner_password:
+    file: ./secrets/owner_password
+  reader_password:
+    file: ./secrets/reader_password

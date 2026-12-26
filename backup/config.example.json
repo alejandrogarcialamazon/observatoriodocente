@@ -1,0 +1,14 @@
+{
+  "mount": "/mnt/backup",
+  "mount_uuid": "REPLACE_WITH_BACKUP_DISK_UUID",
+  "destination": "/mnt/backup/observatoriodocente",
+  "ssh_key": "/etc/istea-backup/oci_ed25519",
+  "known_hosts": "/etc/istea-backup/known_hosts",
+  "ssh_host_alias": "oci.example.org",
+  "ssh_target": "ubuntu@oci.example.org",
+  "passphrase_file": "/etc/istea-backup/backup.passphrase",
+  "max_dump_bytes": 209715200,
+  "postgres_image": "postgres:18.6-bookworm@sha256:5c4783a8cc3f0074912164f94dfa1be4e043438f0f707cf968d7af9a0d31a2c8",
+  "schedule": "04:15 America/Argentina/Buenos_Aires",
+  "retention": "keep_all"
+}

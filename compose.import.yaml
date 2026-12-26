@@ -1,0 +1,20 @@
+services:
+  importer:
+    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261226-branding2}
+    platform: linux/arm64
+    profiles: [import]
+    entrypoint: [python, /tools/import_data.py]
+    networks: [database]
+    depends_on:
+      db:
+        condition: service_healthy
+    secrets: [owner_password]
+    volumes:
+      - ./scripts/import_data.py:/tools/import_data.py:ro
+      - ./private:/input:ro
+    user: "${IMPORT_UID:-1000}:${IMPORT_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 32

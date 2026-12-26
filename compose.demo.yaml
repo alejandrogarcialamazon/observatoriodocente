@@ -1,0 +1,20 @@
+services:
+  publisher:
+    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261226-branding2}
+    platform: linux/arm64
+    profiles: [demo]
+    entrypoint: [python, /tools/load_public_snapshot.py]
+    user: "${IMPORT_UID:-1000}:${IMPORT_GID:-1000}"
+    networks: [database]
+    secrets: [owner_password]
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./scripts/load_public_snapshot.py:/tools/load_public_snapshot.py:ro
+      - ./data/public-snapshot.json:/input/public-snapshot.json:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    pids_limit: 32
