@@ -19,12 +19,20 @@ class PublicSnapshotTests(unittest.TestCase):
     def test_small_cohorts_have_no_results(self):
         small=[c for c in self.document['courses'] if c['small_cohort']]
         self.assertTrue(small)
+        self.assertTrue(all(isinstance(c['enrollments'],int) and 0 <= c['enrollments'] < 10 for c in small))
         for c in small:
-            for field in ['enrollments','outcomes','attendance_sum','attendance_count']:
+            for field in ['outcomes','attendance_sum','attendance_count']:
                 self.assertIsNone(c[field])
 
+    def test_public_totals_and_canonical_subjects(self):
+        d=self.document
+        self.assertEqual(d['summary']['subjects'],4)
+        self.assertEqual(sum(c['enrollments'] for c in d['courses']),990)
+        self.assertEqual(len({c['original_subject'] for c in d['courses']}),7)
+        self.assertFalse({'Introducción a Redes','Redes de Datos','Teleinformática'} & {c['subject'] for c in d['courses']})
+
     def test_public_course_fields_are_an_allowlist(self):
-        allowed={'id','subject','division','program','weekday','start','end','year','semester','status',
+        allowed={'id','subject','original_subject','division','program','weekday','start','end','year','semester','status',
             'group','enrollments','small_cohort','classes','cancelled','minutes','duration_recorded',
             'duration_missing','attendance_sum','attendance_count','outcomes'}
         for c in self.document['courses']:self.assertEqual(set(c),allowed)

@@ -1,0 +1,70 @@
+// Shared, side-effect-free rules for the public UI and its tests.
+const sum = (xs, key) => xs.reduce((n, x) => n + (x[key] ?? 0), 0);
+
+export function validateDataset(d) {
+  if (d?.schema_version !== 2 || !/^\d{4}-\d{2}-\d{2}\.\d+$/.test(d.dataset_version)
+      || !Number.isFinite(Date.parse(d.captured_at)) || !Array.isArray(d.courses)
+      || !d.courses.length || d.summary?.courses !== d.courses.length
+      || d.privacy_min_cohort !== 10 || !Array.isArray(d.methodology)) {
+    throw new Error('Unsupported public dataset');
+  }
+  const ids = new Set();
+  for (const c of d.courses) {
+    if (ids.has(c.id) || typeof c.small_cohort !== 'boolean'
+        || !Number.isInteger(c.year) || ![1, 2].includes(c.semester)
+        || ['id', 'subject', 'original_subject', 'program', 'division', 'weekday', 'start', 'end', 'status', 'group']
+          .some(k => typeof c[k] !== 'string')
+        || ['classes', 'cancelled', 'minutes', 'duration_recorded', 'duration_missing']
+          .some(k => !Number.isFinite(c[k]) || c[k] < 0)) throw new Error('Invalid public course');
+    ids.add(c.id);
+    if (!Number.isInteger(c.enrollments) || c.enrollments < 0
+        || c.small_cohort !== (c.enrollments < d.privacy_min_cohort)) throw new Error('Invalid enrollment count');
+    if (c.small_cohort) {
+      if (['outcomes', 'attendance_sum', 'attendance_count'].some(k => c[k] !== null))
+        throw new Error('Small cohort is not suppressed');
+    } else if (!Number.isInteger(c.enrollments) || c.enrollments < d.privacy_min_cohort
+        || !c.outcomes || Object.values(c.outcomes).reduce((a, b) => a + b, 0) !== c.enrollments
+        || !Number.isFinite(c.attendance_sum) || !Number.isInteger(c.attendance_count)
+        || c.attendance_count < 0 || c.attendance_count > c.enrollments
+        || c.attendance_sum < 0 || c.attendance_sum > c.attendance_count * 100) {
+      throw new Error('Invalid public aggregates');
+    }
+  }
+  const small = d.courses.filter(c => c.small_cohort);
+  if (d.summary.protected) {
+    if (['outcomes', 'attendance_sum', 'attendance_count', 'exams']
+      .some(k => d.summary[k] !== null)) throw new Error('Global suppression mismatch');
+  } else if (small.length && (small.length < 2
+      || sum(small, 'enrollments') < d.privacy_min_cohort)) {
+    throw new Error('Unsafe global complement');
+  }
+  if (sum(d.courses, 'enrollments') !== d.summary.enrollments) throw new Error('Enrollment totals mismatch');
+  return d;
+}
+
+export function filterCourses(data, filters) {
+  return data.courses.filter(c => (!filters.year || c.year === Number(filters.year))
+    && (!filters.subject || c.subject === filters.subject)
+    && (!filters.program || c.program === filters.program));
+}
+
+export function summarize(data, xs) {
+  if (xs.length === data.courses.length) return data.summary;
+  const grouped = [...new Map(xs.map(c => [c.group, c])).values()];
+  const protectedSelection = xs.some(c => c.small_cohort);
+  const outcomes = {};
+  if (!protectedSelection) for (const c of xs) {
+    for (const [k, v] of Object.entries(c.outcomes)) outcomes[k] = (outcomes[k] || 0) + v;
+  }
+  return {courses: xs.length, commissions: grouped.length, protected: protectedSelection,
+    enrollments: sum(xs, 'enrollments'),
+    outcomes: protectedSelection ? null : outcomes,
+    attendance_sum: protectedSelection ? null : sum(xs, 'attendance_sum'),
+    attendance_count: protectedSelection ? null : sum(xs, 'attendance_count'),
+    minutes: sum(grouped, 'minutes'), duration_recorded: sum(grouped, 'duration_recorded'),
+    duration_missing: sum(grouped, 'duration_missing')};
+}
+
+export function hoursLabel(summary, format) {
+  return !summary.duration_recorded && summary.duration_missing ? '—' : format(summary.minutes / 60);
+}

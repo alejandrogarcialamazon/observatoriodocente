@@ -1,9 +1,12 @@
 services:
   importer:
-    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261226-branding2}
+    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261227-stage12}
     platform: linux/arm64
     profiles: [import]
     entrypoint: [python, /tools/import_data.py]
+    environment:
+      ISTEA_DATASET_VERSION: ${ISTEA_DATASET_VERSION:?Set a new dataset version before importing}
+      ISTEA_EXPECTED_COURSES: ${ISTEA_EXPECTED_COURSES:?Verify the course count in the source history}
     networks: [database]
     depends_on:
       db:

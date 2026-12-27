@@ -8,6 +8,10 @@ import time
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 import psycopg
+if __package__:
+    from .public_data import validate_public
+else:
+    from public_data import validate_public
 
 STATIC=Path(__file__).parent/'static'
 cache={'value':None,'until':0.0}
@@ -26,6 +30,7 @@ def dataset():
         with connect() as conn:
             row=conn.execute('SELECT document FROM published.dashboard WHERE id=1').fetchone()
         if row is None: raise RuntimeError('Missing snapshot')
+        validate_public(row[0])
         cache.update(value=row[0],until=time.monotonic()+60)
         return cache['value']
 
@@ -73,10 +78,15 @@ def health():
 def stats():
     return JSONResponse(dataset(),headers={'Cache-Control':'public, max-age=60'})
 
+@app.api_route('/api/data-quality',methods=['GET','HEAD'])
+def data_quality():
+    return JSONResponse(validate_public(dataset()),headers={'Cache-Control':'public, max-age=60'})
+
 @app.api_route('/',methods=['GET','HEAD'])
 def index(): return FileResponse(STATIC/'index.html',headers={'Cache-Control':'no-cache'})
 
 @app.api_route('/assets/{name}',methods=['GET','HEAD'])
 def asset(name:str):
-    if name not in {'app.js','style.css','istea-logo.svg','alejandro.png'}: return Response(status_code=404)
+    if name not in {'app.js','data.mjs','style.css','istea-logo.svg','alejandro.png',
+                    'release.json','data-dictionary.md','data-changelog.md'}: return Response(status_code=404)
     return FileResponse(STATIC/name,headers={'Cache-Control':'public, max-age=3600'})

@@ -4,6 +4,10 @@ from datetime import datetime
 import hashlib
 import json
 import re
+if __package__:
+    from .public_data import SCHEMA_VERSION, validate_public, canonical_subject
+else:
+    from public_data import SCHEMA_VERSION, validate_public, canonical_subject
 
 MIN_COHORT = 10
 
@@ -17,20 +21,26 @@ def number(value):
 def iso(value):
     return datetime.strptime(value, '%d/%m/%y').date().isoformat()
 
-def build(history, details):
+def build(history, details, *, dataset_version=None, expected_courses=None):
     hs, ds = history['courses'], details['courses']
-    if len(hs) != 39 or len(ds) != 39:
-        raise ValueError('Se requieren los 39 cursos del relevamiento inicial')
+    if not hs or len(hs) != len(ds):
+        raise ValueError('El historial y los detalles deben estar completos y no vacíos')
+    if not isinstance(expected_courses, int) or expected_courses <= 0 or len(hs) != expected_courses:
+        raise ValueError('El recuento esperado del origen debe indicarse y coincidir con el historial')
     index = {d['code']: d for d in ds}
-    if len(index) != 39 or set(index) != {h['cells'][7] for h in hs}:
+    if len(index) != len(ds) or len({h['cells'][7] for h in hs}) != len(hs) or set(index) != {h['cells'][7] for h in hs}:
         raise ValueError('Los códigos del historial y los detalles no coinciden')
     courses, all_students, student_ids = [], [], set()
     unique_sessions = {}
     warnings = []
     for h in hs:
         day, start, end, subject, division, program, classroom, code, status = h['cells']
+        original_subject = subject
+        subject = canonical_subject(subject)
         d = index[code]
         students = rows(d['alumnos'])
+        if len({r[0]['text'].strip() for r in students}) != len(students):
+            raise ValueError('Identificador de alumno repetido dentro del mismo curso')
         declared = re.findall(r'(\d+)\s+alumno\(s\)', d['alumnos']['text'])
         if declared != [str(len(students))] or any(len(r) != 9 for r in students):
             raise ValueError('Recuento de alumnos inconsistente en '+code)
@@ -82,10 +92,10 @@ def build(history, details):
         n = len(students)
         attendance = [s['attendance'] for s in parsed_students if s['attendance'] is not None]
         # No identifiers, Classroom links, topics, comments or individual marks.
-        courses.append({'id':code,'subject':subject,'division':division,'program':program,
+        courses.append({'id':code,'subject':subject,'original_subject':original_subject,'division':division,'program':program,
             'weekday':day,'start':iso(start),'end':iso(end),'year':int('20'+start[-2:]),
             'semester':1 if int(start[3:5])<7 else 2,'status':status,'group':group_id,
-            'enrollments':n if n>=MIN_COHORT else None,'small_cohort':n<MIN_COHORT,
+            'enrollments':n,'small_cohort':n<MIN_COHORT,
             'classes':len(classes),'cancelled':cancelled,'minutes':known_minutes,
             'duration_recorded':recorded,'duration_missing':missing,
             'attendance_sum':round(sum(attendance),2) if n>=MIN_COHORT else None,
@@ -99,10 +109,12 @@ def build(history, details):
         exams[name] = {'count':len(values),'average':round(sum(values)/len(values),2) if values else None,
                        'bins':[sum(v==i for v in values) for i in range(11)]}
     scheduled = list(unique_sessions.values())
-    public = {'schema_version':1,'captured_at':history['captured_at'],
+    public = {'schema_version':SCHEMA_VERSION,
+        'dataset_version':dataset_version or history['captured_at'][:10]+'.1',
+        'captured_at':history['captured_at'],
         'owner':'Alejandro García Lamazon','source':'Portal Profesores ISTEA · Historial',
         'privacy_min_cohort':MIN_COHORT,'courses':courses,
-        'summary':{'courses':len(courses),'commissions':len({c['group'] for c in courses}),
+        'summary':{'protected':False,'courses':len(courses),'commissions':len({c['group'] for c in courses}),
             'subjects':len({c['subject'] for c in courses}),
             'enrollments':len(all_students),'unique_students':len(student_ids),
             'outcomes':dict(outcomes),'attendance_sum':round(sum(attendance),2),
@@ -113,23 +125,41 @@ def build(history, details):
             'duration_missing':sum(s['minutes'] is None for s in scheduled if not s['cancelled'])},
         'warnings':sorted(set(warnings)),
         'methodology':[
-            '39 registros administrativos. Las comisiones coincidentes se agrupan por materia, división, fechas y Classroom, sin publicar Classroom.',
+            f'{len(courses)} registros administrativos. Las comisiones coincidentes se agrupan por materia, división, fechas y Classroom, sin publicar Classroom.',
             'Las inscripciones cuentan participaciones en cursos; estudiantes únicos deduplica el código institucional en todo el historial.',
             'Aprobado y Promocionado se suman para el porcentaje de aprobación. Regular se conserva como categoría propia; no equivale a desaprobación.',
             'Asistencia media ponderada por inscripción con porcentaje disponible. No se interpreta como asistencia a cada clase.',
             'Horas: suma de duración efectiva disponible, excluyendo cancelaciones y deduplicando fechas por comisión coincidente. Los datos faltantes no se estiman.',
             'Los resultados históricos reflejan el estado visible del portal al recolectar; no prueban aprobación de un examen final posterior.',
-            'Resultados por curso ocultos en cohortes de menos de 10 inscripciones; los originales se conservan exclusivamente en el archivo privado.',
+            'Resultados y asistencia por curso ocultos en cohortes de menos de 10 inscripciones; los recuentos de inscripciones son públicos. Los originales individuales permanecen privados.',
             'Las notas cero registradas se incluyen; las celdas vacías se excluyen de los promedios. No se asigna un significado adicional a cero.'
         ]}
+    small = [c for c in courses if c['small_cohort']]
+    # Results/attendance in a global total minus visible courses must not expose
+    # a single small cohort or a residual group below the same threshold. Counts
+    # of enrollments remain public, as explicitly requested by the owner.
+    residual = sum(c['enrollments'] for c in small)
+    if small and (len(small) < 2 or residual < MIN_COHORT):
+        public['summary']['protected'] = True
+        for field in ('outcomes','attendance_sum','attendance_count','exams'):
+            public['summary'][field] = None
+    public['methodology'].append(
+        'Los recuentos de inscripciones se publican completos, incluso en grupos pequeños. '
+        'Los filtros que incluyen cohortes pequeñas ocultan resultados y asistencia. '
+        'Los resultados y la asistencia globales solo se publican si su complemento reúne al menos dos cohortes '
+        'y 10 inscripciones; esto no constituye anonimización formal.')
+    public['methodology'].append('Introducción a Redes, Redes de Datos, Redes de Datos I y Teleinformática se agrupan como Redes de Datos I. Se conserva la denominación original de cada registro sin fusionar cursos ni inscripciones.')
+    validate_public(public)
     return public
 
 if __name__ == '__main__':
     import argparse
     from pathlib import Path
     p=argparse.ArgumentParser(); p.add_argument('--private',type=Path,required=True); p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--dataset-version',required=True,help='YYYY-MM-DD.revision; increment for each published dataset')
+    p.add_argument('--expected-courses',type=int,required=True,help='Independently verified count in source history')
     args=p.parse_args()
-    doc=build(json.loads((args.private/'historial.json').read_text()),json.loads((args.private/'detalles.json').read_text()))
+    doc=build(json.loads((args.private/'historial.json').read_text()),json.loads((args.private/'detalles.json').read_text()),dataset_version=args.dataset_version,expected_courses=args.expected_courses)
     args.output.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({'courses':doc['summary']['courses'],'commissions':doc['summary']['commissions'],
         'enrollments':doc['summary']['enrollments'],'unique_students':doc['summary']['unique_students'],

@@ -2,48 +2,50 @@
 
 Estadísticas del recorrido docente de **Alejandro García Lamazon en ISTEA**.
 
-**Sitio publicado:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
+**Sitio operativo:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
+La publicación de código en GitHub no despliega automáticamente esa instalación.
 
-El historial relevado al 26/12/2026 comprende **39 cursos**, **990 inscripciones**
-y **740 estudiantes únicos** entre 2020 y 2026. La aplicación permite filtrar por
-año, materia y carrera/plan, consultar resultados y asistencia, explorar cada
-curso y descargar un CSV con campos públicos.
+La versión **2026.12.27.1** implementa las etapas 1 y 2 del plan de mejoras.
+Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes**,
+**990 inscripciones** y **740 estudiantes únicos**, entre 2020 y 2026.
 
-![Sitio con identidad institucional](docs/sitio-con-logo-y-foto.jpg)
+- Introducción a Redes, Redes de Datos, Redes de Datos I y Teleinformática se
+  agrupan como **Redes de Datos I**: cuatro materias estadísticas, sin fusionar
+  cursos. El detalle conserva el nombre de origen.
+- Los inscriptos se muestran completos, también cuando son menos de 10.
+  Resultados y asistencia de esos grupos permanecen protegidos.
+- Se eliminó la descarga CSV, incluido su código de exportación.
+- Carga con tiempo límite, error con reintento, estados vacíos y aviso sin JS.
+- Se explican denominadores, cobertura, resultados y horas sin duración conocida.
+- Se identifican versión de datos, captura y publicación de la web por separado.
 
-## Qué versión contiene
+![Validación de la versión en escritorio](docs/etapas12-escritorio.png)
 
-- `app/`: sitio actualmente publicado, con logo ISTEA y fotografía del docente.
-- `proposal/`: rediseño compacto **preparado para revisión, todavía no publicado**.
-- `data/public-snapshot.json`: conjunto agregado ya expuesto por el sitio público.
-- `backup/`: copia cifrada y verificación de restauración en otro host.
-- Docker Compose: PostgreSQL, FastAPI/Uvicorn y Caddy con HTTPS automático.
+## Documentación y datos
 
-Este repositorio público no contiene las capturas originales de alumnos,
-credenciales, cookies de sesión, claves SSH, contraseñas, dumps ni configuración
-real de la infraestructura. Los ejemplos de despliegue requieren configuración
-local. Publicar el código no cambia el sitio desplegado ni activa la propuesta.
+- [Diccionario JSON](docs/DICCIONARIO-DATOS.md).
+- [Metodología](docs/METODOLOGIA.md).
+- [Cambios del conjunto](docs/CAMBIOS-DATOS.md).
+- [Informe de calidad reproducible](data/quality-report.json).
+- [Plan y estado de las etapas](docs/PLAN-MEJORAS.md).
+- [Validación de esta entrega](docs/VALIDACION-ETAPAS12.md).
 
-## Ver la propuesta sin instalar dependencias
+`data/public-snapshot.json` es la edición 2026-12-27.1, esquema JSON 2. El sitio
+consulta `/api/stats`; `/api/data-quality` comprueba el mismo documento servido.
+Los originales individuales, cookies, credenciales, claves, dumps y configuración
+real de infraestructura no forman parte del repositorio ni de la imagen pública.
 
-Abrir `proposal/index.html` con sus archivos de `assets/`, o servirla localmente:
+El acceso web a PostgreSQL usa un rol que solo consulta `published.dashboard`.
+Los originales pertenecen a `archive.snapshots`, accesible únicamente al proceso
+privado de importación. La aplicación rechaza un conjunto incompatible o que
+falla sus controles antes de servirlo. El umbral y la regla del complemento para
+resultados/asistencia no constituyen anonimización formal.
 
-```sh
-python3 -m http.server 3000 --bind 127.0.0.1 --directory proposal
-```
+## Ejecutar con Docker
 
-La propuesta usa datos agregados estáticos y funciona sin acceso al portal.
-Introduce cabecera horizontal, mayor ancho de trabajo, tonos grafito/petróleo/ocre,
-iconos SVG y una disposición más compacta de indicadores y gráficos.
-
-![Propuesta visual, pendiente de publicación](docs/propuesta-visual.jpg)
-
-## Ejecutar la aplicación con PostgreSQL
-
-Requiere Docker Engine y Compose reciente con soporte de `!override` (Compose
-2.24.4 o posterior). La imagen de la aplicación y el lock de dependencias están
-preparados para **Linux ARM64 / CPython 3.14**, el destino de OCI. En otra
-arquitectura hace falta emulación ARM64 o adaptar el lock y reconstruir.
+Requiere Docker Engine y Compose 2.24.4 o posterior (`!override`). La imagen y
+el lock de producción están preparados para **Linux ARM64 / CPython 3.14**.
+En otro equipo se requiere emulación o un lock adaptado a su arquitectura.
 
 ```sh
 python3 scripts/setup_local.py
@@ -53,74 +55,88 @@ docker compose -f compose.yaml -f compose.demo.yaml --profile demo run --rm publ
 docker compose up -d app edge
 ```
 
-Vista local: `http://127.0.0.1:18750`. El modo demo carga únicamente el documento
-público; **no inventa ni importa expedientes privados**.
+Vista local: `http://127.0.0.1:18750`. Esta inicialización carga solo el documento
+público, sin inventar ni importar expedientes privados. Las contraseñas se generan
+localmente y no se muestran. El script conserva secretos y `.env` preexistentes;
+una instalación anterior debe actualizar su etiqueta de imagen explícitamente.
 
-Para publicar en un servidor, configurar `SITE_DOMAIN` en `.env`, apuntar el DNS,
-verificar los puertos disponibles y permitir únicamente TCP 80/443 para Caddy:
+Para un servidor, configurar `SITE_DOMAIN`, DNS y TCP 80/443, y usar:
 
 ```sh
 docker compose -f compose.yaml -f compose.public.yaml config --quiet
 docker compose -f compose.yaml -f compose.public.yaml up -d
 ```
 
-PostgreSQL y la API permanecen sin puertos publicados. No ejecutar `down -v`
-para actualizar: eliminaría los datos persistentes. El código no incluye un
-despliegue automático desde GitHub.
+Solo Caddy publica puertos. API y PostgreSQL permanecen en redes internas. Se
+mantienen HTTPS/HSTS, CSP, métodos de lectura, límite de peticiones, roles
+separados, usuario sin root, raíz de solo lectura, imágenes por digest y
+requisitos de producción por hash. No ejecutar `down -v` para actualizar: elimina
+datos persistentes.
 
-## Datos originales y privacidad
+**Migración desde esquema 1:** antes de iniciar esta imagen, actualizar el documento
+publicado al esquema 2 mediante importación legítima o el cargador del snapshot
+público, según el tipo de instalación. No sustituir una base institucional por una
+demo para actualizar la interfaz. Respaldar y verificar restauración antes de
+cambiar los datos; conservar imagen y documento anteriores para volver atrás.
 
-La captura autenticada del portal y la importación institucional se realizan en
-un entorno privado. `scripts/import_data.py` espera `private/historial.json` y
-`private/detalles.json`; esos archivos están excluidos de Git y no se distribuyen.
-El comando de importación, cuando se dispone legítimamente de los originales, es:
+## Importación y nuevas ediciones
+
+La captura del portal sigue siendo privada y manual. Con originales legítimos
+excluidos de Git, definir `ISTEA_DATASET_VERSION` y `ISTEA_EXPECTED_COURSES` en
+`.env`. El segundo debe provenir del recuento verificado del historial, no de una
+suposición de que todos los relevamientos tendrán 39 cursos.
 
 ```sh
 docker compose -f compose.yaml -f compose.import.yaml --profile import run --rm importer
 ```
 
-`archive.snapshots` conserva las capturas originales. La identidad de la web solo
-puede consultar `published.dashboard`, construido mediante una lista explícita
-de campos. No se publican nombres, correos, códigos de estudiante, notas
-individuales ni enlaces o claves de Classroom. En cohortes menores que 10 se
-ocultan resultados y asistencia por curso. Véase [metodología](docs/METODOLOGIA.md).
-
-Controles implementados: HTTPS/HSTS, CSP sin scripts inline, rutas de escritura
-deshabilitadas, límite de solicitudes, raíz de la API de solo lectura, usuario sin
-root, capacidades limitadas, redes internas, roles PostgreSQL separados, imágenes
-base por digest y dependencias por hash. Son controles de reducción de riesgo;
-no una garantía de seguridad absoluta ni de anonimización formal.
-
-Las contraseñas se generan localmente sin mostrarse. `secrets/` tiene modo 0700;
-sus archivos se montan solo en los servicios que los necesitan. La identidad
-administrativa no se monta en la web. Nunca incluir originales o secretos en un PR.
-
-## Copia de seguridad
-
-En la instalación operativa hay una copia diaria cifrada fuera de la VM de OCI,
-programada a las **04:15 de Buenos Aires**. Cada generación se descifra y restaura
-en PostgreSQL temporal, sin red ni puertos, antes de aceptarse. La prueba inicial
-recuperó 39 cursos, 990 inscripciones y el archivo privado completo.
-
-Los archivos del repositorio son componentes y ejemplos; no contienen los accesos
-ni la configuración efectiva del laboratorio. Ver [configuración del respaldo](backup/README.md).
-
-## Comprobaciones
+Para generar una edición pública y sus artefactos en el entorno privado:
 
 ```sh
-python3 -m unittest discover -s tests
-python3 -m compileall -q app scripts backup
-node --check app/static/app.js
-node --check proposal/assets/app.js
+python app/normalize.py --private private --output data/public-snapshot.json \
+  --dataset-version YYYY-MM-DD.1 --expected-courses N
+python scripts/build_public_artifacts.py
+python scripts/build_public_artifacts.py --check
 ```
 
-El conjunto original permanece privado; las comprobaciones públicas no necesitan
-datos personales. Los assets de identidad se conservan tal como fueron aportados.
-Este es un portafolio personal, no un sitio oficial de ISTEA.
+`YYYY-MM-DD.1` y `N` son valores a sustituir. Revisar datos, nombres de materias,
+privacidad y cambios de versión antes de publicar. Un cambio exclusivo de la web
+no cambia la fecha de captura del portal.
+
+## Pruebas reproducibles
+
+Python 3.14 y Node 24; las dependencias de navegador son solo de desarrollo.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m unittest discover -s tests
+python3 scripts/build_public_artifacts.py --check
+npm ci --ignore-scripts
+npm test
+npx playwright install chromium
+PYTHON=.venv/bin/python npm run test:browser
+```
+
+Con Chrome instalado puede usarse `BROWSER_EXECUTABLE_PATH` con su ejecutable.
+Las pruebas de navegador levantan la aplicación real con un documento público
+y conexión simulada a la base, exclusivamente en loopback. Comprueban carga,
+fallos, reintento, filtros, recuentos pequeños, ausencia de CSV, detalle, texto
+no confiable y móvil. Las pruebas de normalización usan ejemplos sintéticos.
+No se conectan a OCI ni al portal. GitHub Actions repite las comprobaciones.
+
+## Propuesta visual y respaldo
+
+`proposal/` conserva el rediseño compacto para la etapa 3, todavía sin desplegar.
+Se actualizaron sus datos, recuentos y retiro de CSV para respetar las decisiones
+actuales. Vista estática: `python3 -m http.server 3000 --bind 127.0.0.1 --directory proposal`.
+
+La instalación operativa mantiene su respaldo externo cifrado, diario a las
+04:15 de Buenos Aires y con restauración comprobada. Los componentes genéricos
+están en [backup/](backup/README.md); sus accesos efectivos no se distribuyen.
 
 ## Derechos
 
-La publicación del repositorio no concede por sí sola una licencia abierta.
-El logo de ISTEA y la fotografía tienen sus propios derechos; no se concede su
-reutilización como identidad de terceros. No se añadió una licencia de código
-sin una decisión expresa del titular.
+Este portafolio personal no es un sitio oficial de ISTEA. El logo y la fotografía
+se conservan como fueron aportados, con sus propios derechos. La publicación no
+concede por sí sola una licencia abierta; no se añadió una sin decisión del titular.

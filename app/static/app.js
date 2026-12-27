@@ -1,23 +1,14 @@
 'use strict';
+import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel} from './data.mjs';
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat('es-AR', {maximumFractionDigits:1});
 const fmt = n => n == null ? '—' : nf.format(n);
 const el = (tag,text,cls) => {const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 const svg = (tag,attrs={}) => {const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
 let data, selected=[];
-const sum=(xs,key)=>xs.reduce((n,x)=>n+(x[key]||0),0);
 const colors=['#315fdd','#a6b5c9','#68c9b3','#e6b56c'];
 function metric(label,value,caption){const n=el('article',null,'metric');n.append(el('div',label,'metric-label'),el('strong',value),el('small',caption));return n;}
-function summarize(xs){
-  if(xs.length===data.courses.length)return data.summary;
-  const grouped=[...new Map(xs.map(c=>[c.group,c])).values()];
-  const hidden=xs.some(c=>c.small_cohort);
-  const outcomes={};if(!hidden)for(const c of xs)for(const [k,v] of Object.entries(c.outcomes||{}))outcomes[k]=(outcomes[k]||0)+v;
-  return {courses:xs.length,commissions:grouped.length,enrollments:hidden?null:sum(xs,'enrollments'),
-    outcomes:hidden?null:outcomes,attendance_sum:hidden?null:sum(xs,'attendance_sum'),
-    attendance_count:hidden?null:sum(xs,'attendance_count'),minutes:sum(grouped,'minutes'),
-    duration_recorded:sum(grouped,'duration_recorded'),duration_missing:sum(grouped,'duration_missing')};
-}
+function summarize(xs){return summarizeData(data,xs);}
 function drawTimeline(xs){
   const box=$('timeline');box.replaceChildren();const years=[...new Set(data.courses.map(c=>c.year))].sort();
   const counts=years.map(y=>xs.filter(c=>c.year===y).length);const max=Math.max(...counts,1);
@@ -27,8 +18,9 @@ function drawTimeline(xs){
 }
 function drawOutcomes(summary){
   const box=$('outcomes');box.replaceChildren();
-  if(!summary.outcomes||!summary.enrollments){box.append(el('p',selected.length?'Resultados protegidos: la selección incluye una cohorte de menos de 10 inscripciones. Elegí otro filtro para consultar resultados agregados.':'No hay cursos para esta selección.','empty'));return;}
+  if(!summary.outcomes||!summary.enrollments){box.append(el('p',!selected.length?'No hay cursos para esta selección.':summary.protected?'Resultados protegidos por tamaño de cohorte o por la regla del complemento.':'No hay resultados disponibles para esta selección.','empty'));return;}
   const o=summary.outcomes,n=summary.enrollments,approved=(o.Aprobado||0)+(o.Promocionado||0);
+  box.append(el('p',`${fmt(approved)} de ${fmt(n)} inscripciones figuran como Aprobado o Promocionado. Regular permanece como categoría propia.`,'caption'));
   const rate=el('div',fmt(approved/n*100)+'%','large-rate');rate.append(el('span','aprobado / promocionado'));box.append(rate);
   const categories=[['Aprobado / promocionado',approved,'approved'],['Desaprobado',o.Desaprobado||0,'failed'],['Regular',o.Regular||0,'regular']];
   const other=n-categories.reduce((s,c)=>s+c[1],0);if(other)categories.push(['Otros estados',other,'other']);
@@ -37,18 +29,70 @@ function drawOutcomes(summary){
   categories.forEach(c=>{const row=el('div',null,'result-row'),label=el('span',null,'result-label');label.append(el('span',null,'swatch '+c[2]),el('span',c[0]));row.append(label,el('strong',`${fmt(c[1])} · ${fmt(c[1]/n*100)}%`));box.append(row);});
 }
 function drawSubjects(xs){const box=$('subjects');box.replaceChildren();const map={};for(const c of xs)map[c.subject]=(map[c.subject]||0)+1;const max=Math.max(...Object.values(map),1);for(const [name,n] of Object.entries(map).sort((a,b)=>b[1]-a[1])){const row=el('div',null,'subject-row');row.append(el('span',name),el('strong',`${n} ${n===1?'curso':'cursos'}`));const s=svg('svg',{viewBox:'0 0 400 8','aria-hidden':'true',preserveAspectRatio:'none'});s.append(svg('rect',{x:0,y:0,width:400,height:8,rx:4,fill:'#edf2fa'}),svg('rect',{x:0,y:0,width:n/max*400,height:8,rx:4,fill:'#7199de'}));row.append(s);box.append(row);}if(!xs.length)box.append(el('p','Sin cursos para esta selección.','empty'));}
-function attendance(summary){const box=$('attendance');box.replaceChildren();if(summary.attendance_sum==null||!summary.attendance_count){box.append(el('p','Asistencia no disponible para esta selección o protegida por tamaño de cohorte.','empty'));return;}box.append(el('div',fmt(summary.attendance_sum/summary.attendance_count)+'%','attend-number'),el('div','asistencia media registrada','attend-label'),el('p',`${fmt(summary.attendance_count)} inscripciones con porcentaje disponible.`,'caption'));const s=svg('svg',{viewBox:'0 0 400 14',class:'result-bar','aria-hidden':'true',preserveAspectRatio:'none'});s.append(svg('rect',{x:0,y:0,width:400,height:14,rx:7,fill:'#edf2fa'}),svg('rect',{x:0,y:0,width:summary.attendance_sum/summary.attendance_count*4,height:14,rx:7,fill:'#68c9b3'}));box.append(s);}
-function showDetail(c){const b=$('detail-content');b.replaceChildren(el('p',`${c.year} / ${c.semester}° CUATRIMESTRE`,'eyebrow'),el('h2',c.subject));const lines=[`Comisión ${c.division} · ${c.program}`,`Código de curso ${c.id} · ${c.weekday}`,`Inicio ${date(c.start)} · Fin ${date(c.end)}`,`${c.classes} clases previstas · ${c.cancelled} canceladas`,`${fmt(c.minutes/60)} horas con duración registrada · ${c.duration_missing} clases sin duración disponible`];for(const t of lines)b.append(el('p',t));if(c.small_cohort)b.append(el('p','Cohorte con menos de 10 inscripciones. Sus resultados y asistencia individuales no se exponen.'));else{const n=c.enrollments,pass=(c.outcomes.Aprobado||0)+(c.outcomes.Promocionado||0);b.append(el('p',`${n} inscripciones · ${fmt(pass/n*100)}% aprobado o promocionado.`));}b.append(el('p','Las horas faltantes no se estiman. La coincidencia de comisión se usa para no duplicar sesiones entre planes.','caption'));$('detail').showModal();}
+function attendance(summary){
+  const box=$('attendance');box.replaceChildren();
+  if(!selected.length){box.append(el('p','No hay cursos para esta selección.','empty'));return;}
+  if(summary.attendance_sum==null||!summary.attendance_count){
+    box.append(el('p',summary.protected?'Asistencia protegida por tamaño de cohorte o por la regla del complemento.':'No hay porcentajes de asistencia disponibles para esta selección.','empty'));return;
+  }
+  const count=summary.attendance_count,total=summary.enrollments;
+  box.append(el('div',fmt(summary.attendance_sum/count)+'%','attend-number'),
+    el('div','asistencia media por inscripción con registro','attend-label'),
+    el('p',`${fmt(count)} de ${fmt(total)} inscripciones con porcentaje disponible; ${fmt(total-count)} sin registro.`,'caption'),
+    el('p',`Cálculo: suma de porcentajes (${fmt(summary.attendance_sum)}) ÷ ${fmt(count)} registros. Se excluyen los vacíos y se incluyen los ceros registrados. No es un promedio por persona única ni por clase.`,'caption'));
+  const bar=svg('svg',{viewBox:'0 0 400 14',class:'result-bar','aria-hidden':'true',preserveAspectRatio:'none'});
+  bar.append(svg('rect',{x:0,y:0,width:400,height:14,rx:7,fill:'#edf2fa'}),svg('rect',{x:0,y:0,width:summary.attendance_sum/count*4,height:14,rx:7,fill:'#68c9b3'}));box.append(bar);
+}
+function showDetail(c){const b=$('detail-content');b.replaceChildren(el('p',`${c.year} / ${c.semester}° CUATRIMESTRE`,'eyebrow'),el('h2',c.subject));const lines=[...(c.original_subject!==c.subject?[`Denominación en el historial: ${c.original_subject}`]:[]),`${fmt(c.enrollments)} inscripciones`, `Comisión ${c.division} · ${c.program}`,`Código de curso ${c.id} · ${c.weekday}`,`Inicio ${date(c.start)} · Fin ${date(c.end)}`,`${c.classes} clases previstas · ${c.cancelled} canceladas`,`${hoursLabel(c,fmt)} horas con duración registrada · ${c.duration_missing} clases sin duración disponible`];for(const t of lines)b.append(el('p',t));if(c.small_cohort)b.append(el('p','Cohorte con menos de 10 inscripciones. El recuento es público; los resultados y la asistencia permanecen protegidos.'));else{const n=c.enrollments,pass=(c.outcomes.Aprobado||0)+(c.outcomes.Promocionado||0);b.append(el('p',`${n} inscripciones · ${fmt(pass/n*100)}% aprobado o promocionado.`));}b.append(el('p','Las horas faltantes no se estiman. La coincidencia de comisión se usa para no duplicar sesiones entre planes.','caption'));$('detail').showModal();}
 function date(iso){return iso.split('-').reverse().join('/');}
-function courseTable(xs){const body=$('course-rows');body.replaceChildren();for(const c of xs){const row=el('tr'),name=el('td'),button=el('button',c.subject,'course-button');button.type='button';button.addEventListener('click',()=>showDetail(c));name.append(button,el('small',`Comisión ${c.division} · ${c.weekday} · curso ${c.id}`));const period=el('td',`${c.year} · ${c.semester}° cuatr.`);period.append(el('small',`${date(c.start)} – ${date(c.end)}`));const status=el('td');status.append(el('span',c.status,'status'));row.append(name,el('td',c.program),period,el('td',c.small_cohort?'<10':fmt(c.enrollments)),status);body.append(row);}if(!xs.length){const row=el('tr'),cell=el('td','No hay cursos para esta combinación de filtros.','empty');cell.colSpan=5;row.append(cell);body.append(row);}}
+function courseTable(xs){const body=$('course-rows');body.replaceChildren();for(const c of xs){const row=el('tr'),name=el('td'),button=el('button',c.subject,'course-button');button.type='button';button.addEventListener('click',()=>showDetail(c));name.append(button,el('small',`Comisión ${c.division} · ${c.weekday} · curso ${c.id}`));const period=el('td',`${c.year} · ${c.semester}° cuatr.`);period.append(el('small',`${date(c.start)} – ${date(c.end)}`));const status=el('td');status.append(el('span',c.status,'status'));row.append(name,el('td',c.program),period,el('td',fmt(c.enrollments)),status);body.append(row);}if(!xs.length){const row=el('tr'),cell=el('td','No hay cursos para esta combinación de filtros.','empty');cell.colSpan=5;row.append(cell);body.append(row);}}
 function render(){
-  selected=data.courses.filter(c=>(!$('year').value||c.year===Number($('year').value))&&(!$('subject').value||c.subject===$('subject').value)&&(!$('program').value||c.program===$('program').value));
+  selected=filterCourses(data,currentFilters());
   const s=summarize(selected),all=selected.length===data.courses.length;
   $('selection').textContent=`${selected.length} de ${data.courses.length} cursos`;
-  $('metrics').replaceChildren(metric('Cursos del historial',fmt(s.courses),`${s.commissions} comisiones coincidentes`),metric('Inscripciones',fmt(s.enrollments),s.enrollments==null?'Protegidas por tamaño de cohorte':'Participaciones en los cursos'),metric(all?'Estudiantes únicos':'Materias',all?fmt(data.summary.unique_students):fmt(new Set(selected.map(c=>c.subject)).size),all?'Código institucional deduplicado':'En la selección actual'),metric('Horas registradas',fmt(s.minutes/60),`${fmt(s.duration_recorded)} clases con duración disponible`));
+  $('metrics').replaceChildren(metric('Cursos del historial',fmt(s.courses),`${s.commissions} comisiones coincidentes`),metric('Inscripciones',fmt(s.enrollments),s.enrollments==null?'Protegidas por tamaño de cohorte':'Participaciones en los cursos'),metric(all?'Estudiantes únicos':'Materias',all?fmt(data.summary.unique_students):fmt(new Set(selected.map(c=>c.subject)).size),all?'Código institucional deduplicado':'En la selección actual'),metric('Horas registradas',hoursLabel(s,fmt),`${fmt(s.duration_recorded)} clases con duración disponible`));
   $('coverage').textContent=`Cobertura de horas: ${fmt(s.duration_recorded)} clases con duración efectiva y ${fmt(s.duration_missing)} sin duración disponible. El portal ofrece esta columna en 2026; las horas de años anteriores no se estiman.`;
   drawTimeline(selected);drawOutcomes(s);drawSubjects(selected);attendance(s);courseTable(selected);
 }
-function exportCSV(){const cells=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};const rows=[['Código curso','Materia','Comisión','Carrera / plan','Inicio','Fin','Inscripciones públicas','Estado'],...selected.map(c=>[c.id,c.subject,c.division,c.program,c.start,c.end,c.small_cohort?'<10':c.enrollments,c.status])];const a=el('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(cells).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='historial-docente-publico.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-async function init(){try{const r=await fetch('/api/stats',{credentials:'omit'});if(!r.ok)throw Error('http');data=await r.json();$('snapshot').textContent='Relevado el '+new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date(data.captured_at));for(const [id,key] of [['year','year'],['subject','subject'],['program','program']]){const values=[...new Set(data.courses.map(c=>c[key]))].sort((a,b)=>typeof a==='number'?b-a:a.localeCompare(b,'es'));for(const v of values){const o=el('option',v);o.value=v;$(id).append(o);}$(id).addEventListener('change',render);}const list=el('ol');for(const m of data.methodology)list.append(el('li',m));$('methods').append(list);$('reset').addEventListener('click',()=>{for(const id of ['year','subject','program'])$(id).value='';render();});$('export').addEventListener('click',exportCSV);$('close-detail').addEventListener('click',()=>$('detail').close());render();}catch(e){$('snapshot').textContent='Fuente temporalmente no disponible';$('error').hidden=false;$('error').textContent='No pudimos cargar las estadísticas. Volvé a intentar en unos minutos.';$('export').disabled=true;}}
-init();
+function currentFilters(){return Object.fromEntries(['year','subject','program'].map(id=>[id,$(id).value]));}
+function setControls(disabled){for(const id of ['year','subject','program','reset'])$(id).disabled=disabled;}
+async function fetchJSON(url){
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),10000);
+  try{const response=await fetch(url,{credentials:'omit',signal:controller.signal});
+    if(!response.ok)throw Error('http');return await response.json();
+  }finally{clearTimeout(timer);}
+}
+async function loadDataset(){
+  data=null;selected=[];setControls(true);$('retry').hidden=true;$('error').hidden=true;
+  $('snapshot').textContent='Consultando fuente';$('load-status').textContent='Cargando estadísticas…';
+  $('metrics').setAttribute('aria-busy','true');
+  try{
+    data=validateDataset(await fetchJSON('/api/stats'));
+    $('snapshot').textContent='Captura: '+new Intl.DateTimeFormat('es-AR',{dateStyle:'medium',timeZone:'America/Argentina/Buenos_Aires'}).format(new Date(data.captured_at));
+    $('dataset-version').textContent=`Conjunto ${data.dataset_version} · Esquema JSON ${data.schema_version}`;
+    for(const [id,key] of [['year','year'],['subject','subject'],['program','program']]){
+      const select=$(id);select.replaceChildren(el('option',id==='year'?'Todos los años':id==='subject'?'Todas las materias':'Todos los planes'));select.firstChild.value='';
+      for(const value of [...new Set(data.courses.map(c=>c[key]))].sort((a,b)=>typeof a==='number'?b-a:a.localeCompare(b,'es'))){const o=el('option',value);o.value=value;select.append(o);}
+    }
+    const list=el('ol');for(const m of data.methodology)list.append(el('li',m));$('methods').replaceChildren(list);
+    setControls(false);render();$('load-status').textContent=`Estadísticas cargadas: ${data.courses.length} cursos. Los filtros afectan los indicadores y el historial.`;
+  }catch{
+    data=null;selected=[];setControls(true);
+    $('snapshot').textContent='Fuente temporalmente no disponible';$('dataset-version').textContent='Conjunto no disponible';
+    $('load-status').textContent='Estadísticas no disponibles.';$('error').hidden=false;
+    $('error').textContent='No pudimos cargar o validar las estadísticas. Podés reintentar. No se muestran cifras anteriores como si fueran actuales.';
+    $('retry').hidden=false;
+    for(const id of ['metrics','timeline','outcomes','subjects','attendance','course-rows','coverage','methods','selection'])$(id).replaceChildren();
+  }finally{$('metrics').setAttribute('aria-busy','false');}
+}
+async function loadRelease(){
+  try{const r=await fetchJSON('/assets/release.json');
+    if(typeof r.version!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.published_on))throw Error('release');
+    $('web-version').textContent=`Web ${r.version} · Publicación de esta versión: ${date(r.published_on)}`;
+  }catch{$('web-version').textContent='Versión web: metadatos no disponibles';}
+}
+for(const id of ['year','subject','program'])$(id).addEventListener('change',render);
+$('reset').addEventListener('click',()=>{for(const id of ['year','subject','program'])$(id).value='';render();});
+$('close-detail').addEventListener('click',()=>$('detail').close());
+$('retry').addEventListener('click',loadDataset);
+loadRelease();loadDataset();

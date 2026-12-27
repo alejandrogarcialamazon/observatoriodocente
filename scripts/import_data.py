@@ -1,13 +1,14 @@
 """Run as a one-off container; never import through the public HTTP service."""
 from pathlib import Path
-import sys, json, hashlib
+import sys, json, hashlib, os
 sys.path.insert(0,'/app')
 from normalize import build
 import psycopg
 root=Path('/input')
 history=json.loads((root/'historial.json').read_text())
 details=json.loads((root/'detalles.json').read_text())
-public=build(history,details)
+public=build(history,details,dataset_version=os.environ['ISTEA_DATASET_VERSION'],
+             expected_courses=int(os.environ['ISTEA_EXPECTED_COURSES']))
 raw={'history':history,'details':details}
 serialized=json.dumps(raw,ensure_ascii=False,sort_keys=True)
 digest=hashlib.sha256(serialized.encode()).hexdigest()
