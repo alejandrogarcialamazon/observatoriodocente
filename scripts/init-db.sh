@@ -9,7 +9,7 @@ REVOKE ALL ON SCHEMA archive FROM PUBLIC;
 REVOKE ALL ON SCHEMA published FROM PUBLIC;
 DO $$ BEGIN
   EXECUTE format('CREATE ROLE istea_reader LOGIN PASSWORD %L CONNECTION LIMIT 12',
-    trim(pg_read_file('/run/secrets/reader_password')));
+    btrim(pg_read_file('/run/secrets/reader_password'), chr(32)||chr(9)||chr(13)||chr(10)));
 END $$;
 GRANT CONNECT ON DATABASE istea TO istea_reader;
 GRANT USAGE ON SCHEMA published TO istea_reader;

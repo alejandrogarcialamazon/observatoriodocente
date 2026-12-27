@@ -1,0 +1,49 @@
+{
+  "report_version": 1,
+  "schema_version": 2,
+  "dataset_version": "2026-12-27.1",
+  "captured_at": "2026-12-26T18:07:05.652Z",
+  "status": "passed",
+  "checks": {
+    "root_allowlist": true,
+    "schema_version": true,
+    "dataset_version": true,
+    "course_allowlist": true,
+    "course_identifiers_unique": true,
+    "course_count": true,
+    "commission_count": true,
+    "subject_count": true,
+    "subject_aliases": true,
+    "unique_student_bounds": true,
+    "enrollment_balance": true,
+    "enrollment_counts_public": true,
+    "small_cohort_suppression": true,
+    "visible_cohort_threshold": true,
+    "outcomes_balance": true,
+    "attendance_bounds": true,
+    "duration_balance": true,
+    "duration_nonnegative": true,
+    "global_complement_guard": true
+  },
+  "counts": {
+    "courses": 39,
+    "coincident_commissions": 37,
+    "subjects": 4,
+    "original_subjects": 7,
+    "small_cohorts": 7,
+    "coincident_groups_with_multiple_records": 2
+  },
+  "duration_coverage": {
+    "scheduled_classes": 592,
+    "cancelled_classes": 14,
+    "duration_recorded": 85,
+    "duration_missing": 493,
+    "minutes": 10130
+  },
+  "limitations": [
+    "Coincidencia de comisión no implica duplicación errónea de una inscripción.",
+    "No se reconstruyen duraciones faltantes ni se infieren causas pedagógicas.",
+    "La regla del complemento limita inferencias simples; no acredita anonimización formal.",
+    "Las versiones públicas anteriores pueden conservar información ya publicada."
+  ]
+}

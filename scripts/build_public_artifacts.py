@@ -12,12 +12,24 @@ from app.public_data import validate_public
 def outputs():
     document = json.loads((ROOT/'data/public-snapshot.json').read_text())
     report = validate_public(document)
-    return {
+    html=(ROOT/'app/static/index.html').read_text()
+    demo=html.replace('href="/assets/', 'href="assets/').replace('src="/assets/', 'src="assets/')
+    demo=demo.replace('content="/api/stats"','content="assets/snapshot.json"')
+    demo=demo.replace('href="/api/stats"','href="assets/snapshot.json"')
+    demo=demo.replace('href="/api/data-quality"','href="assets/quality-report.json"')
+    result = {
         'data/quality-report.json': json.dumps(report, ensure_ascii=False, indent=2)+'\n',
         'app/static/data-dictionary.md': (ROOT/'docs/DICCIONARIO-DATOS.md').read_text(),
         'app/static/data-changelog.md': (ROOT/'docs/CAMBIOS-DATOS.md').read_text(),
-        'proposal/assets/data.js': 'window.ISTEA_SNAPSHOT = '+json.dumps(document, ensure_ascii=False)+';\n',
+        'proposal/index.html': demo,
+        'proposal/assets/snapshot.json': json.dumps(document,ensure_ascii=False,indent=2)+'\n',
+        'proposal/assets/quality-report.json': json.dumps(report,ensure_ascii=False,indent=2)+'\n',
     }
+    for name in ['app.js','data.mjs','style.css','release.json']:
+        result['proposal/assets/'+name]=(ROOT/'app/static'/name).read_text()
+    result['proposal/assets/data-dictionary.md']=result['app/static/data-dictionary.md']
+    result['proposal/assets/data-changelog.md']=result['app/static/data-changelog.md']
+    return result
 
 
 if __name__ == '__main__':

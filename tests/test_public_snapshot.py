@@ -41,9 +41,11 @@ class PublicSnapshotTests(unittest.TestCase):
         self.assertNotIn('classroom.google.com',text)
 
     def test_proposal_uses_the_same_public_snapshot(self):
-        script=(ROOT/'proposal/assets/data.js').read_text()
-        self.assertTrue(script.startswith('window.ISTEA_SNAPSHOT = '))
-        data=json.loads(script.removeprefix('window.ISTEA_SNAPSHOT = ').strip().removesuffix(';'))
+        data=json.loads((ROOT/'proposal/assets/snapshot.json').read_text())
         self.assertEqual(data,self.document)
+
+    def test_static_demo_has_no_separate_calculation_or_style_implementation(self):
+        for name in ['app.js','data.mjs','style.css','release.json','istea-logo.svg','alejandro.png']:
+            self.assertEqual((ROOT/'proposal/assets'/name).read_bytes(),(ROOT/'app/static'/name).read_bytes())
 
 if __name__=='__main__':unittest.main()

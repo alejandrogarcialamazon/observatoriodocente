@@ -11,8 +11,8 @@ Referencia: [revisión compartida](https://share.gemini.google/5WNgOrBTk9WM).
 - Los inscriptos son públicos incluso por debajo de 10. Resultados y asistencia
   de esos grupos continúan protegidos. No se publican registros individuales.
 - Se elimina la descarga CSV. La documentación se centra en el JSON público.
-- La entrega actual abarca las etapas 1 y 2 y publicación de código en GitHub.
-  Integración del rediseño y despliegue en OCI corresponden a la siguiente entrega.
+- La versión 2026.12.27.2 completa las etapas 1 a 4, validación, despliegue en OCI
+  y publicación de código en GitHub.
 
 ## Etapa 1 · Claridad y verificación
 
@@ -49,17 +49,19 @@ Implementación:
 Aceptación: interpretar y verificar el conjunto sin registros privados; artefactos
 actualizados; cambios incompatibles detectados y documentados.
 
-## Etapa 3 · Integración visual (pendiente)
+## Etapa 3 · Integración visual (implementada y validada)
 
-Integrar la cabecera horizontal y paleta grafito/petróleo/ocre de `proposal/`
-con la API real y una única implementación de cálculos. Revisar teclado, foco,
-contraste, gráficos y pantallas de móvil, portátil y monitor. Añadir lecturas
-guiadas descriptivas, sin interpretar diferencias como calidad docente o causalidad.
+Se integró la cabecera horizontal y paleta grafito/petróleo/ocre de `proposal/`
+con la API real y una única implementación de cálculos, compartida con la demo
+estática generada. Se verificaron teclado, foco, contraste, gráficos y pantallas
+de móvil, portátil y monitor. Lecturas guiadas descriptivas, sin atribuir calidad
+docente o causalidad a las diferencias de porcentajes.
 
-## Etapa 4 · Contexto y muestras (pendiente)
+## Etapa 4 · Contexto y muestras (implementada y validada)
 
-Mapa editorial de materias, presentación docente confirmada y prácticas propias
-revisadas. No afirmar cambios históricos de metodología ni roles profesionales
+Mapa editorial de tres áreas, presentación basada en el historial y tres prácticas
+originales de muestra con objetivo, consigna, entrega y criterios. Ver
+[MUESTRAS-DOCENTES.md](MUESTRAS-DOCENTES.md). No afirmar cambios históricos de metodología ni roles profesionales
 sin respaldo del titular. CI/CD puede ser una muestra separada; no se agrega al
 historial como curso dictado si la captura no lo acredita.
 
@@ -73,4 +75,4 @@ No sustituir la base institucional por una demo para un cambio visual.
 Se mantiene la VM existente, Docker y PostgreSQL, sin añadir servicios de pago.
 Los informes y documentos se generan como archivos; las pruebas de navegador no
 corren permanentemente en la VM. El estado verificado de esta entrega figura en
-[VALIDACION-ETAPAS12.md](VALIDACION-ETAPAS12.md).
+[VALIDACION-ETAPAS34.md](VALIDACION-ETAPAS34.md).

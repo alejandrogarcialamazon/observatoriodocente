@@ -68,3 +68,17 @@ export function summarize(data, xs) {
 export function hoursLabel(summary, format) {
   return !summary.duration_recorded && summary.duration_missing ? '—' : format(summary.minutes / 60);
 }
+
+// Editorial classification: each course belongs to exactly one area.
+export function groupAreas(courses){
+  const mapping={'Redes de Datos I':'Redes y telecomunicaciones','Redes de Datos II':'Redes y telecomunicaciones',
+    'Sistemas Operativos I':'Sistemas operativos','Diagnóstico y Solución de Incidentes':'Diagnóstico y operación'};
+  const groups=new Map();
+  for(const c of courses){
+    const name=mapping[c.subject]||'Otras áreas';
+    if(!groups.has(name))groups.set(name,{name,courses:0,enrollments:0,subjects:[]});
+    const area=groups.get(name);area.courses++;area.enrollments+=c.enrollments;
+    if(!area.subjects.includes(c.subject))area.subjects.push(c.subject);
+  }
+  return [...groups.values()].sort((a,b)=>b.courses-a.courses);
+}

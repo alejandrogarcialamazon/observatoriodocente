@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "checked_at": "2026-12-27T05:10:11.710Z",
+  "url": "https://istea.itenaccion.com.ar/",
+  "release": "2026.12.27.2",
+  "dataset_version": "2026-12-27.1",
+  "courses": 39,
+  "subjects": 4,
+  "enrollments": 990,
+  "https_headers": "passed",
+  "public_routes": "passed",
+  "filters": "passed",
+  "course_detail": "passed",
+  "accessibility_rules": "passed",
+  "mobile": "passed",
+  "csv_absent": true,
+  "practice_samples": 3,
+  "stages_completed": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "source_sha256": "84aec1386ebf5a9cd7d1de788c55aec2672f5328bc5d3a42935b9debbca1051d",
+  "database_container_preserved": true,
+  "proxy_container_preserved": true,
+  "unrelated_containers_preserved": true,
+  "private_capture_preserved": true,
+  "migration_rehearsed": true,
+  "rollback_rehearsed": true,
+  "reader_isolation_verified": true,
+  "backup_before_restore_verified": true,
+  "backup_after_restore_verified": true,
+  "local_tests": {
+    "python": 26,
+    "javascript": 8,
+    "browser": 28,
+    "public_qa": 19
+  }
+}

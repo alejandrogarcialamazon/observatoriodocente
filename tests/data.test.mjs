@@ -55,3 +55,19 @@ test('unsupported schemas, hidden-result leaks and mismatched enrollment totals 
   const mismatch = structuredClone(data); mismatch.courses[0].enrollments++;
   assert.throws(() => validateDataset(mismatch));
 });
+
+test('editorial areas count each course once and preserve enrollment totals',async()=>{
+  const {groupAreas}=await import('../app/static/data.mjs');
+  const areas=groupAreas(data.courses);
+  assert.equal(areas.length,3);
+  assert.equal(areas.reduce((n,a)=>n+a.courses,0),39);
+  assert.equal(areas.reduce((n,a)=>n+a.enrollments,0),990);
+  assert.equal(areas.find(a=>a.name==='Redes y telecomunicaciones').courses,27);
+  assert.deepEqual(groupAreas([]),[]);
+});
+
+test('new subjects enter an explicit other area rather than a guessed competency',async()=>{
+  const {groupAreas}=await import('../app/static/data.mjs');
+  const areas=groupAreas([{...data.courses[0],subject:'Materia nueva'}]);
+  assert.equal(areas[0].name,'Otras áreas');assert.equal(areas[0].courses,1);
+});

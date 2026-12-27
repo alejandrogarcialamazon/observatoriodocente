@@ -29,11 +29,21 @@ jobs:
           npm test
           node --check app/static/app.js
           node --check proposal/assets/app.js
+          node --check scripts/verify_public_site.mjs
+          sh -n scripts/init-db.sh
+          sh -n scripts/check_reader_bootstrap.sh
       - name: Validate Docker Compose configurations
         run: |
           python scripts/setup_local.py
           docker compose --env-file .env.example -f compose.yaml -f compose.public.yaml config --quiet
-          docker compose --env-file .env.example -f compose.yaml -f compose.demo.yaml -f compose.import.yaml config --quiet
+          docker compose --env-file .env.example -f compose.yaml -f compose.demo.yaml -f compose.import.yaml -f compose.migration.yaml config --quiet
+      - name: Validate fresh PostgreSQL reader authentication
+        run: |
+          docker compose -p observatorio-ci --env-file .env.example up -d --wait --wait-timeout 90 db
+          docker compose -p observatorio-ci --env-file .env.example exec -T --user postgres db sh -s < scripts/check_reader_bootstrap.sh | grep -F 'PASS: reader authentication and isolated privileges'
+      - name: Remove disposable database
+        if: always()
+        run: docker compose -p observatorio-ci --env-file .env.example down --volumes --remove-orphans
       - name: Install headless Chromium
         run: npx playwright install --with-deps chromium
       - name: Validate loading, filters, privacy and mobile in browser

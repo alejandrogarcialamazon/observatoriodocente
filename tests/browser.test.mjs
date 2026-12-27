@@ -6,9 +6,10 @@ import {once} from 'node:events';
 import net from 'node:net';
 import {setTimeout as delay} from 'node:timers/promises';
 import {chromium} from 'playwright';
+import axe from 'axe-core';
 
 const data = JSON.parse(readFileSync(new URL('../data/public-snapshot.json', import.meta.url)));
-let browser, server, base;
+let browser, server, base, clientId=0;
 
 before(async () => {
   const portProbe = net.createServer(); portProbe.listen(0, '127.0.0.1'); await once(portProbe, 'listening');
@@ -33,7 +34,7 @@ after(async () => {
 });
 
 async function pageTest(fn, options = {}) {
-  const context = await browser.newContext({viewport: {width: 1440, height: 1000}, ...options});
+  const context = await browser.newContext({viewport: {width: 1440, height: 1000}, extraHTTPHeaders:{'X-Forwarded-For':`198.51.100.${++clientId}`}, ...options});
   try {await fn(await context.newPage());} finally {await context.close();}
 }
 async function loaded(page) {
@@ -63,7 +64,7 @@ test('full view, capture/version labels, denominators, detail and no CSV export'
   mkdirSync('test-results', {recursive: true});
   await page.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:"instant"});});
   await page.waitForFunction(()=>scrollY===0);
-  await page.screenshot({path: 'test-results/stage12-desktop.png'});
+  await page.screenshot({path: 'test-results/stage3-desktop.png'});
   assert.deepEqual(errors, []);
 }));
 
@@ -184,5 +185,96 @@ test('mobile layout keeps the page width and course detail usable', async () => 
   await page.locator('.course-button').first().scrollIntoViewIfNeeded(); assert.equal(await page.locator('.course-button').first().isVisible(),true);
   await page.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:"instant"});});
   await page.waitForFunction(()=>scrollY===0);
-  await page.screenshot({path: 'test-results/stage12-mobile.png'});
+  await page.screenshot({path: 'test-results/stage3-mobile.png'});
 }, {viewport: {width: 390, height: 844}}));
+
+test('horizontal layout uses the screen and keeps charts in the first viewport', async () => pageTest(async page => {
+  await loaded(page);
+  assert.equal(await page.locator('.sidebar').count(),0);
+  assert.equal(await page.locator('.site-header nav a').count(),4);
+  const main=await page.locator('main').boundingBox();
+  assert.ok(main.width>1300 && main.x<45);
+  const metrics=await page.locator('#metrics').boundingBox();
+  const chart=await page.locator('.chart-grid').first().boundingBox();
+  assert.ok(metrics.y<400 && chart.y<650);
+  assert.match(await page.locator('.chart-grid h2').first().innerText(),/Cursos por año/);
+}));
+
+test('keyboard navigation, reading guide and dialog preserve focus', async () => pageTest(async page => {
+  await loaded(page);
+  await page.locator('.skip').focus(); await page.keyboard.press('Enter');
+  assert.equal(await page.locator('main').evaluate(n=>n===document.activeElement),true);
+  await page.locator('a[href="#historial"]').focus(); await page.keyboard.press('Enter');
+  await page.locator('a[href="#historial"][aria-current="location"]').waitFor();
+  const button=page.locator('.course-button').first();
+  await button.focus(); await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#close-detail').evaluate(n=>n===document.activeElement),true);
+  await page.keyboard.press('Tab'); assert.equal(await page.locator('#close-detail').evaluate(n=>n===document.activeElement),true);
+  await page.keyboard.press('Escape'); assert.equal(await button.evaluate(n=>n===document.activeElement),true);
+  await page.locator('.reading-guide summary').focus(); await page.keyboard.press('Enter');
+  assert.equal(await page.locator('.reading-guide').getAttribute('open'),'');
+}));
+
+test('responsive layouts and horizontal table work from 320 to 1920 pixels', async t => {
+  for(const width of [320,390,768,1024,1920]) await t.test(String(width),async()=>pageTest(async page=>{
+    await loaded(page);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    assert.equal(await page.locator('.site-header nav').isVisible(),true);
+    if(width<=390){
+      const table=page.locator('.table-wrap'); await table.focus(); await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(()=>document.querySelector('.table-wrap').scrollLeft>0);
+    }
+  },{viewport:{width,height:900}}));
+});
+
+test('reduced motion disables smooth scrolling',async()=>pageTest(async page=>{
+  await loaded(page);
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).scrollBehavior),'auto');
+},{reducedMotion:'reduce'}));
+
+test('axe accessibility checks pass with reading guide and course dialog',async()=>pageTest(async page=>{
+  await loaded(page);
+  await page.evaluate(axe.source);
+  const options={runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}};
+  await page.locator('.reading-guide summary').click();
+  for(const state of ['page','dialog']){
+    if(state==='dialog')await page.locator('.course-button').first().click();
+    const result=await page.evaluate(options=>axe.run(document,options),options);
+    assert.deepEqual(result.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})),[],state);
+  }
+}));
+
+test('static demo shares production calculations and needs no API',async()=>pageTest(async page=>{
+  let apiCalls=0;
+  await page.route('**/api/stats',route=>{apiCalls++;return route.abort();});
+  await page.goto(base+'/demo/');
+  await page.locator('#selection').filter({hasText:'39 de 39'}).waitFor();
+  assert.equal(apiCalls,0);
+  await page.locator('#subject').selectOption('Redes de Datos I');
+  assert.equal(await page.locator('#course-rows tr').count(),20);
+  assert.equal(await page.locator('#export').count(),0);
+}));
+
+test('teaching areas follow filters and samples remain separate from recorded courses',async()=>pageTest(async page=>{
+  await loaded(page);
+  assert.equal(await page.locator('#areas .area').count(),3);
+  assert.equal(await page.locator('.practice').count(),3);
+  assert.match(await page.locator('#muestras').innerText(),/no consignas institucionales/);
+  await page.locator('#subject').selectOption('Redes de Datos I');
+  assert.equal(await page.locator('#areas .area').count(),1);
+  assert.match(await page.locator('#areas').innerText(),/20 cursos/);
+  assert.equal(await page.locator('#course-rows tr').count(),20);
+  await page.locator('a[href="#muestras"]').click();
+  await page.locator('a[href="#muestras"][aria-current="location"]').waitFor();
+  await page.locator('.practice summary').first().focus();await page.keyboard.press('Enter');
+  assert.match(await page.locator('.practice').first().innerText(),/192\.0\.2\.0\/24/);
+}));
+
+test('mobile accessibility checks include expanded original practice samples',async()=>pageTest(async page=>{
+  await loaded(page);
+  for(const summary of await page.locator('.practice summary').all())await summary.click();
+  await page.evaluate(axe.source);
+  const result=await page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
+  assert.deepEqual(result.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[]);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+},{viewport:{width:390,height:844}}));

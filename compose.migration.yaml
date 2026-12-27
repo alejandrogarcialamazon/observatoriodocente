@@ -1,0 +1,19 @@
+services:
+  migrator:
+    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261227-stage3}
+    platform: linux/arm64
+    profiles: [migration]
+    entrypoint: [python, /tools/migrate_public_snapshot.py]
+    user: "${IMPORT_UID:-1000}:${IMPORT_GID:-1000}"
+    networks: [database]
+    secrets: [owner_password]
+    volumes:
+      - ./scripts/migrate_public_snapshot.py:/tools/migrate_public_snapshot.py:ro
+      - ./data/public-snapshot.json:/input/public-snapshot.json:ro
+      - ./private/rollback:/rollback
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 32

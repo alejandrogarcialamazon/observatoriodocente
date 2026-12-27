@@ -5,7 +5,7 @@ Estadísticas del recorrido docente de **Alejandro García Lamazon en ISTEA**.
 **Sitio operativo:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
 La publicación de código en GitHub no despliega automáticamente esa instalación.
 
-La versión **2026.12.27.1** implementa las etapas 1 y 2 del plan de mejoras.
+La versión **2026.12.27.2** completa las etapas 1 a 4 del plan de mejoras.
 Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes**,
 **990 inscripciones** y **740 estudiantes únicos**, entre 2020 y 2026.
 
@@ -19,7 +19,13 @@ Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes*
 - Se explican denominadores, cobertura, resultados y horas sin duración conocida.
 - Se identifican versión de datos, captura y publicación de la web por separado.
 
-![Validación de la versión en escritorio](docs/etapas12-escritorio.png)
+![Sitio público con el rediseño](docs/etapas34-publico.png)
+
+El diseño usa cabecera horizontal, iconos SVG locales, tonos petróleo/ocre,
+indicadores compactos y tabla desplazable en móvil. Incluye lectura guiada de
+los gráficos, mapa editorial de áreas y tres prácticas originales de muestra.
+Se comprobaron teclado, foco del diálogo, movimiento reducido y accesibilidad
+mediante axe; esto no constituye una certificación formal de conformidad.
 
 ## Documentación y datos
 
@@ -28,7 +34,9 @@ Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes*
 - [Cambios del conjunto](docs/CAMBIOS-DATOS.md).
 - [Informe de calidad reproducible](data/quality-report.json).
 - [Plan y estado de las etapas](docs/PLAN-MEJORAS.md).
-- [Validación de esta entrega](docs/VALIDACION-ETAPAS12.md).
+- [Validación de esta entrega](docs/VALIDACION-ETAPAS34.md)
+- [Prácticas y mapa editorial](docs/MUESTRAS-DOCENTES.md).
+- [Procedimiento de despliegue y reversión](docs/DESPLIEGUE.md)..
 
 `data/public-snapshot.json` es la edición 2026-12-27.1, esquema JSON 2. El sitio
 consulta `/api/stats`; `/api/data-quality` comprueba el mismo documento servido.
@@ -119,17 +127,22 @@ PYTHON=.venv/bin/python npm run test:browser
 ```
 
 Con Chrome instalado puede usarse `BROWSER_EXECUTABLE_PATH` con su ejecutable.
-Las pruebas de navegador levantan la aplicación real con un documento público
+Las 62 pruebas automatizadas incluyen 26 de Python, 8 de JavaScript y 28 de
+navegador. Las pruebas de navegador levantan la aplicación real con un documento público
 y conexión simulada a la base, exclusivamente en loopback. Comprueban carga,
 fallos, reintento, filtros, recuentos pequeños, ausencia de CSV, detalle, texto
 no confiable y móvil. Las pruebas de normalización usan ejemplos sintéticos.
-No se conectan a OCI ni al portal. GitHub Actions repite las comprobaciones.
+La suite automatizada no se conecta a OCI ni al portal. GitHub Actions repite
+las comprobaciones y prueba autenticación TCP del lector con PostgreSQL nuevo.
+`scripts/verify_public_site.mjs URL_HTTPS_AUTORIZADA` permite comprobar por separado
+el sitio público desplegado y guardar capturas.
 
-## Propuesta visual y respaldo
+## Vista estática y respaldo
 
-`proposal/` conserva el rediseño compacto para la etapa 3, todavía sin desplegar.
-Se actualizaron sus datos, recuentos y retiro de CSV para respetar las decisiones
-actuales. Vista estática: `python3 -m http.server 3000 --bind 127.0.0.1 --directory proposal`.
+`proposal/` se genera desde la misma implementación de la aplicación, con
+un snapshot público local. No hay una segunda implementación de cálculos o diseño.
+Vista estática: `python3 -m http.server 3000 --bind 127.0.0.1 --directory proposal`.
+Los cambios se realizan en `app/` y se propagan con el generador de artefactos.
 
 La instalación operativa mantiene su respaldo externo cifrado, diario a las
 04:15 de Buenos Aires y con restauración comprobada. Los componentes genéricos

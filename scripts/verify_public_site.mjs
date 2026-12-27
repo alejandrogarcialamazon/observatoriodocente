@@ -1,0 +1,52 @@
+// Read-only browser/HTTPS verification against an explicitly supplied public URL.
+import assert from 'node:assert/strict';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {chromium} from 'playwright';
+import axe from 'axe-core';
+const base=process.argv[2];
+if(!base?.startsWith('https://'))throw Error('Supply the authorized HTTPS site URL');
+const expected=JSON.parse(readFileSync(new URL('../app/static/release.json',import.meta.url)));
+const snapshot=JSON.parse(readFileSync(new URL('../data/public-snapshot.json',import.meta.url)));
+const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE_PATH?{executablePath:process.env.BROWSER_EXECUTABLE_PATH}:{})});
+try{
+  const context=await browser.newContext({viewport:{width:1440,height:1000}});
+  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const response=await page.goto(base);assert.equal(response.status(),200);
+  const headers=response.headers();
+  assert.match(headers['strict-transport-security'],/max-age=31536000/);
+  assert.match(headers['content-security-policy'],/script-src 'self'/);
+  assert.equal(headers['x-content-type-options'],'nosniff');
+  assert.equal(headers['x-frame-options'],'DENY');
+  await page.locator('#selection').filter({hasText:'39 de 39 cursos'}).waitFor();
+  await page.locator('#web-version').filter({hasText:expected.version}).waitFor();
+  assert.equal(await page.locator('.site-header nav a').count(),4);
+  assert.equal(await page.locator('.practice').count(),3);
+  assert.equal(await page.locator('#export').count(),0);
+  const actual=await (await page.request.get(new URL('/api/stats',base).href)).json();
+  assert.deepEqual(actual,snapshot);
+  const qa=await (await page.request.get(new URL('/api/data-quality',base).href)).json();assert.equal(qa.status,'passed');
+  for(const path of ['/healthz','/assets/private.json','/docs'])assert.equal((await page.request.get(new URL(path,base).href)).status(),404,path);
+  assert.equal((await page.request.post(new URL('/api/stats',base).href,{data:{probe:true}})).status(),405);
+  mkdirSync('test-results',{recursive:true});
+  await page.screenshot({path:'test-results/public-desktop.png'});
+  await page.locator('#muestras').screenshot({path:'test-results/public-practices.png'});
+  await page.locator('#subject').selectOption('Redes de Datos I');
+  assert.equal(await page.locator('#course-rows tr').count(),20);
+  await page.locator('.course-button').first().click();
+  assert.equal(await page.locator('#detail').evaluate(n=>n.open),true);await page.keyboard.press('Escape');
+  await page.locator('#reset').click();
+  await page.evaluate(axe.source);
+  const accessibility=await page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
+  assert.deepEqual(accessibility.violations.map(v=>v.id),[]);
+  await page.setViewportSize({width:390,height:844});
+  await page.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.screenshot({path:'test-results/public-mobile.png'});
+  assert.deepEqual(errors,[]);
+  const receipt={status:'passed',checked_at:new Date().toISOString(),url:base,release:expected.version,
+    dataset_version:actual.dataset_version,courses:39,subjects:4,enrollments:990,
+    https_headers:'passed',public_routes:'passed',filters:'passed',course_detail:'passed',
+    accessibility_rules:'passed',mobile:'passed',csv_absent:true,practice_samples:3};
+  writeFileSync('test-results/public-verification.json',JSON.stringify(receipt,null,2)+'\n');
+  console.log(JSON.stringify(receipt));await context.close();
+}finally{await browser.close();}

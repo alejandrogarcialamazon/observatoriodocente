@@ -1,11 +1,14 @@
 {
   "name": "observatoriodocente",
   "private": true,
-  "version": "2026.12.27-1",
+  "version": "2026.12.27-2",
   "type": "module",
   "scripts": {
     "test": "node --test tests/data.test.mjs",
     "test:browser": "node --test --test-concurrency=1 tests/browser.test.mjs"
   },
-  "devDependencies": {"playwright": "1.66.1"}
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "playwright": "1.66.1"
+  }
 }
