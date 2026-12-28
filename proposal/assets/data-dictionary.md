@@ -1,6 +1,6 @@
 # Diccionario del conjunto público
 
-Contrato JSON: **esquema 2**. La web no ofrece descarga CSV.
+Contrato JSON: **esquema 3**. La web no ofrece descarga CSV.
 La versión del conjunto se consulta en `dataset_version` y la captura de origen
 en `captured_at`. La publicación de la web se documenta por separado en
 `/assets/release.json`.
@@ -9,7 +9,7 @@ en `captured_at`. La publicación de la web se documenta por separado en
 
 | Campo raíz | Tipo | Significado |
 |---|---|---|
-| `schema_version` | entero | Versión estructural del contrato: 2. Rechazar versiones no soportadas. |
+| `schema_version` | entero | Versión estructural del contrato: 3. Rechazar versiones no soportadas. |
 | `dataset_version` | texto `YYYY-MM-DD.revisión` | Identifica una edición publicada; aumenta también ante cambios de normalización o privacidad, aunque no se recapture el portal. |
 | `captured_at` | fecha/hora ISO 8601 | Momento de captura del origen. La web muestra su fecha en Buenos Aires. |
 | `owner` | texto | Titular del portafolio. |
@@ -44,13 +44,15 @@ en `captured_at`. La publicación de la web se documenta por separado en
 | `duration_missing` | entero / sesiones | Clases no canceladas sin duración disponible. No se imputan valores. |
 | `attendance_sum` | número o `null` / suma de porcentajes | Numerador de la media de asistencia; `null` por protección. |
 | `attendance_count` | entero o `null` / inscripciones | Inscripciones con porcentaje de asistencia disponible; `null` por protección. |
-| `outcomes` | mapa de estado a entero o `null` | Recuentos de resultados visibles. Una categoría ausente cuenta como cero; todo el mapa es `null` por protección. |
+| `student_states` | mapa B/E/other a entero o `null` | Estado administrativo: B baja, E marca de egreso, other cualquier marca distinta. Se cuenta por inscripción, sin inferir fechas. Nulo por protección. |
+| `failed_withdrawals` | entero o `null` | Intersección entre resultado Desaprobado y marca B. No incluye B con otros resultados. Nulo por protección. |
+| `outcomes` | mapa de resultado a entero o `null` | Recuentos de resultados visibles. Una categoría ausente cuenta como cero; todo el mapa es `null` por protección. |
 
 ### Agregados `summary`
 
 | Campo | Tipo / unidad | Regla |
 |---|---|---|
-| `protected` | booleano | Si es verdadero, los resultados, asistencia y exámenes globales están suprimidos por la regla del complemento. |
+| `protected` | booleano | Si es verdadero, los resultados, asistencia, estados administrativos y personas con E globales están suprimidos por la regla del complemento. |
 | `courses` | entero | Cantidad de registros administrativos. |
 | `commissions` | entero | Cantidad de claves `group` distintas. |
 | `subjects` | entero | Cantidad de materias distintas. |
@@ -58,6 +60,9 @@ en `captured_at`. La publicación de la web se documenta por separado en
 | `unique_students` | entero | Personas deduplicadas por código institucional en el entorno privado. No se puede recalcular desde el JSON público ni sumar entre filtros. |
 | `outcomes` | mapa o `null` | Recuento global por resultado. Aprobado + Promocionado forman el numerador del porcentaje de aprobación. Regular se mantiene separado y no prueba un examen final posterior. |
 | `attendance_sum`, `attendance_count` | número / entero o `null` | Suma de porcentajes y cantidad de inscripciones con asistencia conocida. Media = suma / cantidad; si cantidad es cero, media no disponible. Se excluyen vacíos, se incluyen ceros. |
+| `student_states` | mapa B/E/other a entero o `null` | Recuentos globales por inscripción, no personas únicas ni eventos fechados. |
+| `failed_withdrawals` | entero o `null` | Cantidad global de Desaprobado con B; Desaprobado sin B = outcomes.Desaprobado − failed_withdrawals. |
+| `graduates_unique` | entero o `null` | Personas con al menos un registro E, deduplicadas por código en todo el historial privado. Solo disponible para el historial completo; no sumar entre cursos o filtros. |
 | `exams` | objeto o `null` | Estadísticas globales de `p1`, `p2`, `re`; no se añaden desgloses por curso. |
 | `scheduled_classes`, `cancelled_classes` | enteros / sesiones | Sesiones previstas/canceladas, deduplicadas por comisión coincidente y fecha. |
 | `minutes` | entero / minutos | Duración efectiva conocida, con la misma deduplicación y excluyendo cancelaciones. |
@@ -96,7 +101,7 @@ conservan 37 comisiones para los 39 registros del relevamiento.
 - Los resultados y la asistencia del historial completo solo se publican si
   el complemento reúne al menos dos cohortes pequeñas y 10 inscripciones en
   conjunto. Si no se cumple, `protected` es verdadero y también se suprimen los
-  exámenes globales. No se ocultan los recuentos de cursos ni de inscripciones.
+  exámenes globales, estados administrativos y personas únicas con E. No se ocultan los recuentos de cursos ni de inscripciones.
 - No se añaden resultados por año, plan o materia para ese residual. El umbral y
   la regla del complemento reducen inferencias simples; no garantizan
   anonimización formal ni eliminan información publicada en ediciones anteriores.
@@ -116,3 +121,17 @@ El informe se genera desde el mismo documento servido por la API. El archivo
 `data/quality-report.json` es la referencia reproducible del snapshot del repo;
 debe regenerarse al cambiar ese snapshot. Las comprobaciones fallidas bloquean
 su carga en la aplicación.
+
+## Interpretación de B y E
+
+En esta edición hay 282 resultados Desaprobado: 179 con B y 103 sin B.
+La marca B totaliza 345 inscripciones, pues también aparece en aprobados y
+regulares. No se restan todas las B del total Desaprobado ni se modifican las
+calificaciones originales. No se infiere que la baja haya causado ese resultado
+ni que haya ocurrido durante el curso.
+
+E aparece en 288 inscripciones de 256 personas únicas. La marca describe lo
+visible en la captura del 26/12/2026, no un evento de egreso ocurrido en la
+materia o en el año del registro. En selecciones filtradas se cuentan
+inscripciones E; las personas únicas solo se informan para el historial completo.
+La columna administrativa del alumno es distinta del campo `status` del curso.

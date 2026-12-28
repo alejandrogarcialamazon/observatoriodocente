@@ -11,7 +11,7 @@ DOCUMENT=json.loads((Path(__file__).resolve().parents[1]/'data/public-snapshot.j
 
 class Connection:
     def __init__(self):
-        self.document={**deepcopy(DOCUMENT),'schema_version':1}
+        self.document={**deepcopy(DOCUMENT),'schema_version':2}
         self.archive_count=1;self.queries=[];self.change_archive=False
     @contextmanager
     def transaction(self):
@@ -42,10 +42,10 @@ class MigrationTests(unittest.TestCase):
     def test_wrong_expected_document_blocks_all_writes(self):
         connection=Connection();saved=[]
         with self.assertRaises(ValueError):migrate(connection,DOCUMENT,'0'*64,saved.append)
-        self.assertEqual(saved,[]);self.assertEqual(connection.document['schema_version'],1)
+        self.assertEqual(saved,[]);self.assertEqual(connection.document['schema_version'],2)
 
     def test_invalid_new_document_never_accesses_database(self):
-        connection=Connection();invalid=deepcopy(DOCUMENT);invalid['schema_version']=1
+        connection=Connection();invalid=deepcopy(DOCUMENT);invalid['schema_version']=2
         with self.assertRaises(ValueError):migrate(connection,invalid,digest(connection.document),lambda _:None)
         self.assertEqual(connection.queries,[])
 

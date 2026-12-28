@@ -20,7 +20,7 @@ test('small and mixed selections publish counts but suppress results and attenda
     const s = summarize(data, courses);
     assert.equal(s.protected, true);
     assert.equal(s.enrollments, courses.reduce((n, c) => n + c.enrollments, 0));
-    for (const k of ['outcomes', 'attendance_sum', 'attendance_count']) assert.equal(s[k], null);
+    for (const k of ['outcomes', 'attendance_sum', 'attendance_count','student_states','failed_withdrawals']) assert.equal(s[k], null);
   }
 });
 
@@ -70,4 +70,20 @@ test('new subjects enter an explicit other area rather than a guessed competency
   const {groupAreas}=await import('../app/static/data.mjs');
   const areas=groupAreas([{...data.courses[0],subject:'Materia nueva'}]);
   assert.equal(areas[0].name,'Otras áreas');assert.equal(areas[0].courses,1);
+});
+
+test('failed outcomes partition without subtracting B approvals, and E is independent',async()=>{
+  const {resultCategories}=await import('../app/static/data.mjs');
+  const result=resultCategories(data.summary);
+  assert.deepEqual(result.map(c=>c[1]),[680,103,179,28]);
+  assert.equal(result.reduce((n,c)=>n+c[1],0),990);
+  assert.equal(data.summary.student_states.B,345);
+  assert.equal(data.summary.student_states.E,288);
+  assert.equal(data.summary.graduates_unique,256);
+});
+test('filtered E counts inscriptions and never sums unique people',()=>{
+  const selected=visible.slice(0,2),s=summarize(data,selected);
+  assert.equal(s.student_states.E,selected.reduce((n,c)=>n+c.student_states.E,0));
+  assert.equal(s.graduates_unique,null);
+  assert.equal(s.failed_withdrawals,selected.reduce((n,c)=>n+c.failed_withdrawals,0));
 });

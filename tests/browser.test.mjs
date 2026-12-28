@@ -48,7 +48,7 @@ test('full view, capture/version labels, denominators, detail and no CSV export'
   assert.match(await page.locator('#attendance').innerText(), /975 de 990/);
   assert.match(await page.locator('#attendance').innerText(), /15 sin registro/);
   assert.match(await page.locator('#outcomes').innerText(), /680 de 990/);
-  assert.match(await page.locator('#dataset-version').innerText(), /2026-12-27\.1.*JSON 2/);
+  assert.match(await page.locator('#dataset-version').innerText(), /2026-12-28\.1.*JSON 3/);
   await page.locator('#web-version').filter({hasText: 'Publicación de esta versión'}).waitFor();
   assert.match(await page.locator('#snapshot').innerText(), /Captura:/);
   assert.equal(await page.locator('#export, #export-metadata').count(), 0);
@@ -64,7 +64,7 @@ test('full view, capture/version labels, denominators, detail and no CSV export'
   mkdirSync('test-results', {recursive: true});
   await page.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:"instant"});});
   await page.waitForFunction(()=>scrollY===0);
-  await page.screenshot({path: 'test-results/stage3-desktop.png'});
+  await page.screenshot({path: 'test-results/status-desktop.png'});
   assert.deepEqual(errors, []);
 }));
 
@@ -144,7 +144,7 @@ test('timeout, malformed JSON, incompatible schema and privacy failure end in an
       if (mode === 'timeout') return;
       if (mode === 'json') return route.fulfill({body: '{', contentType: 'application/json'});
       const d = structuredClone(data);
-      if (mode === 'schema') d.schema_version = 1;
+      if (mode === 'schema') d.schema_version = 2;
       if (mode === 'privacy') d.courses.find(c => c.small_cohort).attendance_sum = 50;
       return route.fulfill({json: d});
     });
@@ -185,7 +185,7 @@ test('mobile layout keeps the page width and course detail usable', async () => 
   await page.locator('.course-button').first().scrollIntoViewIfNeeded(); assert.equal(await page.locator('.course-button').first().isVisible(),true);
   await page.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:"instant"});});
   await page.waitForFunction(()=>scrollY===0);
-  await page.screenshot({path: 'test-results/stage3-mobile.png'});
+  await page.screenshot({path: 'test-results/status-mobile.png'});
 }, {viewport: {width: 390, height: 844}}));
 
 test('horizontal layout uses the screen and keeps charts in the first viewport', async () => pageTest(async page => {
@@ -278,3 +278,34 @@ test('mobile accessibility checks include expanded original practice samples',as
   assert.deepEqual(result.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)})),[]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 },{viewport:{width:390,height:844}}));
+
+test('failed results show B intersection and graduates have a separate panel',async()=>pageTest(async page=>{
+  await loaded(page);
+  const rows=await page.locator('#outcomes .result-row').allTextContents();
+  assert.ok(rows.some(r=>r.includes('Desaprobado sin marca B')&&r.includes('103')));
+  assert.ok(rows.some(r=>r.includes('Desaprobado con baja (B)')&&r.includes('179')));
+  assert.ok(!rows.some(r=>r.includes('345')));
+  const states=await page.locator('#student-states .state-metric strong').allTextContents();
+  assert.deepEqual(states,['345','288','256']);
+  await page.locator('#year').selectOption('2026');
+  assert.equal(await page.locator('#student-states .state-metric').last().locator('strong').innerText(),'—');
+  assert.match(await page.locator('#student-states').innerText(),/historial completo/);
+}));
+test('small cohorts hide administrative breakdowns without hiding enrollment counts',async()=>pageTest(async page=>{
+  await loaded(page);
+  const c=data.courses.find(c=>c.small_cohort&&data.courses.filter(x=>x.year===c.year&&x.subject===c.subject&&x.program===c.program).length===1);
+  await page.locator('#year').selectOption(String(c.year));await page.locator('#subject').selectOption(c.subject);await page.locator('#program').selectOption(c.program);
+  assert.match(await page.locator('#student-states').innerText(),/protegido/);
+  assert.equal(await page.locator('#student-states .state-metric').count(),0);
+  assert.equal(await page.locator('#metrics .metric').nth(1).locator('strong').innerText(),String(c.enrollments));
+}));
+
+test('returning visitors cannot reuse an unversioned module from an older schema',async()=>pageTest(async page=>{
+  let staleRequested=false;const moduleURLs=[];
+  page.on('request',r=>{if(new URL(r.url()).pathname==='/assets/data.mjs')moduleURLs.push(new URL(r.url()));});
+  await page.route('**/assets/data.mjs',route=>{staleRequested=true;return route.fulfill({contentType:'application/javascript',body:'throw Error("old cached schema");'});});
+  await loaded(page);
+  assert.equal(staleRequested,false);
+  assert.ok(moduleURLs.length>0&&moduleURLs.every(url=>url.searchParams.get('v')));
+  assert.deepEqual(await page.locator('#student-states .state-metric strong').allTextContents(),['345','288','256']);
+}));

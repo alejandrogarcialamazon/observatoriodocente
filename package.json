@@ -1,7 +1,7 @@
 {
   "name": "observatoriodocente",
   "private": true,
-  "version": "2026.12.27-2",
+  "version": "2026.12.28-2",
   "type": "module",
   "scripts": {
     "test": "node --test tests/data.test.mjs",

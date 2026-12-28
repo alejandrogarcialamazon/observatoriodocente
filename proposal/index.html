@@ -6,7 +6,7 @@
   <meta name="dataset-source" content="assets/snapshot.json">
   <meta name="color-scheme" content="light"><title>Observatorio docente · Alejandro García Lamazon</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23213b40'/%3E%3Cpath d='M15 42V28h8v14zm13 0V17h8v25zm13 0V23h8v19z' fill='%23dbb26c'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20261227-stage3"><script type="module" src="assets/app.js?v=20261227-stage3"></script>
+  <link rel="stylesheet" href="assets/style.css?v=20261228-status2"><script type="module" src="assets/app.js?v=20261228-status2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -23,12 +23,13 @@
     <details class="reading-guide"><summary>Cómo leer estos gráficos</summary><div><p><strong>Cursos por año.</strong> Cuenta registros administrativos, no personas ni calidad docente. Una misma comisión puede figurar en varios planes.</p><p><strong>Resultados de cursada.</strong> Describe el estado visible al capturar el portal. Una diferencia entre años o materias no demuestra su causa ni acredita un examen final posterior.</p><p><strong>Asistencia y horas.</strong> La asistencia usa inscripciones con registro; las horas suman solo duraciones conocidas. No se completan los datos faltantes.</p></div></details>
     <section class="chart-grid">
       <article class="panel"><div class="panel-head"><div><p class="eyebrow">EVOLUCIÓN</p><h2>Cursos por año</h2></div></div><div id="timeline" class="chart"></div><p class="caption">Registros administrativos del historial. Un curso puede compartir comisión con otro plan.</p></article>
-      <article class="panel"><div class="panel-head"><div><p class="eyebrow">RESULTADOS REGISTRADOS</p><h2>Resultados de cursada</h2></div></div><div id="outcomes"></div><p class="caption">Aprobado y Promocionado se suman; Regular es una categoría propia, sin equipararla a desaprobación. El estado capturado no acredita un examen final posterior.</p></article>
+      <article class="panel"><div class="panel-head"><div><p class="eyebrow">RESULTADOS REGISTRADOS</p><h2>Resultados de cursada</h2></div></div><div id="outcomes"></div><p class="caption">Aprobado y Promocionado se suman; Regular es una categoría propia, sin equipararla a desaprobación. Dentro de Desaprobado se distingue la marca B (baja), sin inferir su causa o fecha. La calificación capturada no acredita un examen final posterior.</p></article>
     </section>
     <section class="chart-grid second">
       <article class="panel"><div class="panel-head"><div><p class="eyebrow">ÁREAS DE ENSEÑANZA</p><h2>Distribución por materia</h2></div></div><div id="subjects"></div></article>
       <article class="panel"><div class="panel-head"><div><p class="eyebrow">PARTICIPACIÓN</p><h2>Asistencia registrada</h2></div></div><div id="attendance"></div><p class="caption">Media ponderada por inscripción con asistencia disponible. Una misma persona puede participar en varios cursos.</p></article>
     </section>
+    <section class="panel administrative" aria-labelledby="administrative-title"><div class="panel-head"><div><p class="eyebrow">OTRA DIMENSIÓN DEL HISTORIAL</p><h2 id="administrative-title">Estado administrativo y egreso</h2></div></div><div id="student-states" class="state-grid"></div><p class="caption">B y E son marcas visibles al capturar el portal, distintas de la calificación. No indican cuándo ocurrió la baja o el egreso ni lo atribuyen a esta materia. En los filtros se cuentan inscripciones, sin sumar personas únicas entre cursos.</p></section>
     <section class="teaching" id="muestras" aria-labelledby="teaching-title"><div class="section-heading"><div><p class="eyebrow">ENFOQUE DOCENTE</p><h2 id="teaching-title">Del registro a la práctica</h2></div><span class="section-tag">Redes · Sistemas · Diagnóstico</span></div>
       <p class="teaching-intro">Mi historial 2020–2026 en ISTEA reúne cursos de redes, sistemas operativos y diagnóstico de incidentes. Este espacio combina ese recorrido con ejemplos prácticos centrados en observar, formular hipótesis, verificar y documentar.</p>
       <div id="areas" class="area-map" aria-label="Áreas de las materias seleccionadas"></div><p class="caption">Agrupación editorial de las materias del historial. Cada curso pertenece a un solo eje; los recuentos responden a los filtros. Las habilidades son objetivos de trabajo, no resultados de aprendizaje medidos por este conjunto.</p>

@@ -4,7 +4,7 @@ La web y PostgreSQL se mantienen en la VM existente. El proyecto temporal de
 validación usa redes, volúmenes, contraseñas y nombres propios, con acceso HTTP
 solo por loopback. Ninguna configuración SSH ni credencial real se distribuye.
 
-## Secuencia verificada para 2026.12.27.2
+## Secuencia de validación y actualización
 
 1. Crear un respaldo externo mediante el servicio existente. Exigir finalización
    correcta y restauración aislada, no solo la presencia de un archivo de dump.

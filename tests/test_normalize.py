@@ -31,7 +31,7 @@ def fixture(sizes=(10, 10), shared=False):
 
 
 def normalize(history, details, expected=None):
-    return build(history, details, dataset_version='2026-12-27.1',
+    return build(history, details, dataset_version='2026-12-28.1',
                  expected_courses=len(history['courses']) if expected is None else expected)
 
 
@@ -60,7 +60,7 @@ class NormalizeTests(unittest.TestCase):
         self.assertTrue(d['summary']['protected'])
         self.assertEqual(d['summary']['enrollments'],14)
         self.assertEqual(d['courses'][1]['enrollments'],4)
-        for k in ['outcomes', 'attendance_sum', 'attendance_count', 'exams']:
+        for k in ['outcomes', 'attendance_sum', 'attendance_count', 'exams', 'student_states','failed_withdrawals','graduates_unique']:
             self.assertIsNone(d['summary'][k])
         self.assertTrue(validate_public(d)['checks']['global_complement_guard'])
 
@@ -72,7 +72,7 @@ class NormalizeTests(unittest.TestCase):
         self.assertFalse(d['summary']['protected'])
         self.assertEqual(d['summary']['enrollments'], 20)
         for c in d['courses'][1:]:
-            for k in ['attendance_count', 'attendance_sum', 'outcomes']:
+            for k in ['attendance_count', 'attendance_sum', 'outcomes', 'student_states','failed_withdrawals']:
                 self.assertIsNone(c[k])
         self.assertNotIn('residual', validate_public(d))
 
@@ -119,6 +119,31 @@ class NormalizeTests(unittest.TestCase):
         for name in ['INTRODUCCION A REDES','  Teleinformatica  ','redes de datos i']:
             self.assertEqual(canonical_subject(name),'Redes de Datos I')
         self.assertEqual(canonical_subject('Redes de Datos II'),'Redes de Datos II')
+
+    def test_withdrawals_are_intersection_not_all_B_and_E_people_are_deduplicated(self):
+        h,d=fixture()
+        first=d['courses'][0]['alumnos']['tables'][0]
+        for i in (0,1,2): first[i][1]=cell('B')
+        first[1][8]=cell('Desaprobado')
+        first[3][8]=cell('Desaprobado')
+        for course in d['courses']:
+            for i in (3,4): course['alumnos']['tables'][0][i][1]=cell('E')
+        result=normalize(h,d);s=result['summary']
+        self.assertEqual(s['student_states'],{'B':3,'E':4,'other':13})
+        self.assertEqual(s['outcomes']['Desaprobado'],2)
+        self.assertEqual(s['failed_withdrawals'],1)
+        self.assertEqual(s['graduates_unique'],2)
+        self.assertEqual(s['outcomes']['Aprobado'],16)
+        self.assertEqual(s['outcomes']['Regular'],2)
+
+    def test_status_breakdowns_and_unique_E_are_rejected_when_inconsistent(self):
+        valid=normalize(*fixture())
+        for field in ['states','withdrawals','graduates']:
+            d=deepcopy(valid)
+            if field=='states': d['summary']['student_states']['B']+=1
+            if field=='withdrawals': d['summary']['failed_withdrawals']=99
+            if field=='graduates': d['summary']['graduates_unique']=1
+            with self.subTest(field=field),self.assertRaises(ValueError): validate_public(d)
 
     def test_quality_rejects_tampered_public_data(self):
         valid = normalize(*fixture())

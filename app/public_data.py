@@ -4,14 +4,14 @@ from datetime import datetime
 import re
 import unicodedata
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 COURSE_FIELDS = frozenset({
     'id', 'subject', 'original_subject', 'division', 'program', 'weekday', 'start', 'end', 'year',
     'semester', 'status', 'group', 'enrollments', 'small_cohort', 'classes',
     'cancelled', 'minutes', 'duration_recorded', 'duration_missing',
-    'attendance_sum', 'attendance_count', 'outcomes',
+    'attendance_sum', 'attendance_count', 'outcomes', 'student_states', 'failed_withdrawals',
 })
-SENSITIVE = ('outcomes', 'attendance_sum', 'attendance_count')
+SENSITIVE = ('outcomes', 'attendance_sum', 'attendance_count', 'student_states', 'failed_withdrawals')
 ROOT_FIELDS = frozenset({'schema_version', 'dataset_version', 'captured_at', 'owner',
     'source', 'privacy_min_cohort', 'courses', 'summary', 'warnings', 'methodology'})
 
@@ -32,8 +32,16 @@ def complement_is_safe(document):
     if not small:
         return True
     if summary.get('protected'):
-        return all(summary.get(k) is None for k in (*SENSITIVE, 'exams'))
+        return all(summary.get(k) is None for k in (*SENSITIVE, 'exams', 'graduates_unique'))
     return len(small) >= 2 and sum(c['enrollments'] for c in small) >= document['privacy_min_cohort']
+
+
+def state_breakdown_valid(record):
+    states=record['student_states'];failed=record['failed_withdrawals']
+    return (isinstance(states,dict) and set(states)=={'B','E','other'}
+        and all(type(n) is int and n>=0 for n in states.values())
+        and sum(states.values())==record['enrollments']
+        and type(failed) is int and 0<=failed<=min(states['B'],record['outcomes'].get('Desaprobado',0)))
 
 
 def quality_report(document):
@@ -70,6 +78,8 @@ def quality_report(document):
         'duration_nonnegative': all(c[k] >= 0 for c in cs for k in
             ('classes','cancelled','minutes','duration_recorded','duration_missing')),
         'global_complement_guard': complement_is_safe(document),
+        'student_states_and_failed_withdrawals': all(state_breakdown_valid(c) for c in visible) and (protected or state_breakdown_valid(s)),
+        'graduates_unique_bounds': protected or (type(s['graduates_unique']) is int and 0<=s['graduates_unique']<=min(s['unique_students'],s['student_states']['E'])),
     }
     return {
         'report_version': 1, 'schema_version': document['schema_version'],

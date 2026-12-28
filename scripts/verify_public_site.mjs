@@ -10,7 +10,7 @@ const snapshot=JSON.parse(readFileSync(new URL('../data/public-snapshot.json',im
 const browser=await chromium.launch({headless:true,...(process.env.BROWSER_EXECUTABLE_PATH?{executablePath:process.env.BROWSER_EXECUTABLE_PATH}:{})});
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}});
-  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage();const moduleURLs=[];page.on('request',r=>{if(new URL(r.url()).pathname==='/assets/data.mjs')moduleURLs.push(new URL(r.url()));});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const response=await page.goto(base);assert.equal(response.status(),200);
   const headers=response.headers();
   assert.match(headers['strict-transport-security'],/max-age=31536000/);
@@ -21,7 +21,11 @@ try{
   await page.locator('#web-version').filter({hasText:expected.version}).waitFor();
   assert.equal(await page.locator('.site-header nav a').count(),4);
   assert.equal(await page.locator('.practice').count(),3);
+  assert.deepEqual(await page.locator('#student-states .state-metric strong').allTextContents(),['345','288','256']);
+  assert.match(await page.locator('#outcomes').innerText(),/179/);
+  assert.match(await page.locator('#outcomes').innerText(),/103/);
   assert.equal(await page.locator('#export').count(),0);
+  assert.ok(moduleURLs.length>0&&moduleURLs.every(url=>url.searchParams.get('v')));
   const actual=await (await page.request.get(new URL('/api/stats',base).href)).json();
   assert.deepEqual(actual,snapshot);
   const qa=await (await page.request.get(new URL('/api/data-quality',base).href)).json();assert.equal(qa.status,'passed');
@@ -29,6 +33,7 @@ try{
   assert.equal((await page.request.post(new URL('/api/stats',base).href,{data:{probe:true}})).status(),405);
   mkdirSync('test-results',{recursive:true});
   await page.screenshot({path:'test-results/public-desktop.png'});
+  await page.locator('.administrative').screenshot({path:'test-results/public-states.png'});
   await page.locator('#muestras').screenshot({path:'test-results/public-practices.png'});
   await page.locator('#subject').selectOption('Redes de Datos I');
   assert.equal(await page.locator('#course-rows tr').count(),20);
@@ -46,7 +51,7 @@ try{
   const receipt={status:'passed',checked_at:new Date().toISOString(),url:base,release:expected.version,
     dataset_version:actual.dataset_version,courses:39,subjects:4,enrollments:990,
     https_headers:'passed',public_routes:'passed',filters:'passed',course_detail:'passed',
-    accessibility_rules:'passed',mobile:'passed',csv_absent:true,practice_samples:3};
+    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true};
   writeFileSync('test-results/public-verification.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));await context.close();
 }finally{await browser.close();}

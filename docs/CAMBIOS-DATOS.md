@@ -1,5 +1,20 @@
 # Cambios del conjunto público
 
+## 2026-12-28.1 · esquema JSON 3
+
+- Se utiliza la misma captura del 26/12/2026, incluyendo la marca administrativa
+  del alumno que ya estaba guardada. No hubo nueva recolección ni cambios al portal.
+- Se agregan `student_states` y `failed_withdrawals` a cada curso y al resumen.
+  El resumen incorpora `graduates_unique`, deduplicado en el entorno privado.
+- Se distinguen 179 Desaprobado con B y 103 sin B, conservando el total 282.
+  Las 345 inscripciones B no se equiparan a desaprobaciones.
+- E se presenta en un bloque independiente: 288 inscripciones, 256 personas
+  únicas en el historial completo. No se atribuye el egreso a un curso o año.
+- Los campos nuevos se suprimen en cohortes pequeñas y totales protegidos;
+  los inscriptos continúan visibles y no se incorpora descarga CSV.
+- Los consumidores deben reconocer esquema 3, los nuevos campos y sus nulos.
+  Se conserva el documento anterior para revertir junto con la imagen compatible.
+
 ## 2026-12-27.1 · esquema JSON 2
 
 - Captura de origen: la misma del 26/12/2026. No hubo nueva recolección del portal.

@@ -30,7 +30,7 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
     index = {d['code']: d for d in ds}
     if len(index) != len(ds) or len({h['cells'][7] for h in hs}) != len(hs) or set(index) != {h['cells'][7] for h in hs}:
         raise ValueError('Los códigos del historial y los detalles no coinciden')
-    courses, all_students, student_ids = [], [], set()
+    courses, all_students, student_ids, graduate_ids = [], [], set(), set()
     unique_sessions = {}
     warnings = []
     for h in hs:
@@ -54,7 +54,10 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
         for r in students:
             sid = r[0]['text'].strip()
             student_ids.add(sid)
-            s = {'attendance':number(r[4]['text']), 'p1':number(r[5]['text']),
+            marker=r[1]['text'].strip().upper()
+            state=marker if marker in {'B','E'} else 'other'
+            if state=='E': graduate_ids.add(sid)
+            s = {'state':state,'attendance':number(r[4]['text']), 'p1':number(r[5]['text']),
                  'p2':number(r[6]['text']), 're':number(r[7]['text']), 'result':r[8]['text'].strip()}
             if s['attendance'] is not None and not 0 <= s['attendance'] <= 100:
                 raise ValueError('Asistencia inválida')
@@ -89,6 +92,8 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
                 if prev['minutes'] is None and minute is not None: prev['minutes'] = minute
             else: unique_sessions[session_key] = {'cancelled':is_cancelled,'minutes':minute}
         outcomes = Counter(s['result'] for s in parsed_students)
+        states={key:sum(s['state']==key for s in parsed_students) for key in ('B','E','other')}
+        failed_withdrawals=sum(s['result']=='Desaprobado' and s['state']=='B' for s in parsed_students)
         n = len(students)
         attendance = [s['attendance'] for s in parsed_students if s['attendance'] is not None]
         # No identifiers, Classroom links, topics, comments or individual marks.
@@ -100,7 +105,9 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
             'duration_recorded':recorded,'duration_missing':missing,
             'attendance_sum':round(sum(attendance),2) if n>=MIN_COHORT else None,
             'attendance_count':len(attendance) if n>=MIN_COHORT else None,
-            'outcomes':dict(outcomes) if n>=MIN_COHORT else None})
+            'outcomes':dict(outcomes) if n>=MIN_COHORT else None,
+            'student_states':states if n>=MIN_COHORT else None,
+            'failed_withdrawals':failed_withdrawals if n>=MIN_COHORT else None})
     outcomes = Counter(s['result'] for s in all_students)
     attendance = [s['attendance'] for s in all_students if s['attendance'] is not None]
     exams = {}
@@ -117,6 +124,9 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
         'summary':{'protected':False,'courses':len(courses),'commissions':len({c['group'] for c in courses}),
             'subjects':len({c['subject'] for c in courses}),
             'enrollments':len(all_students),'unique_students':len(student_ids),
+            'student_states':{key:sum(s['state']==key for s in all_students) for key in ('B','E','other')},
+            'failed_withdrawals':sum(s['result']=='Desaprobado' and s['state']=='B' for s in all_students),
+            'graduates_unique':len(graduate_ids),
             'outcomes':dict(outcomes),'attendance_sum':round(sum(attendance),2),
             'attendance_count':len(attendance),'exams':exams,
             'scheduled_classes':len(scheduled),'cancelled_classes':sum(s['cancelled'] for s in scheduled),
@@ -141,7 +151,7 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
     residual = sum(c['enrollments'] for c in small)
     if small and (len(small) < 2 or residual < MIN_COHORT):
         public['summary']['protected'] = True
-        for field in ('outcomes','attendance_sum','attendance_count','exams'):
+        for field in ('outcomes','attendance_sum','attendance_count','exams','student_states','failed_withdrawals','graduates_unique'):
             public['summary'][field] = None
     public['methodology'].append(
         'Los recuentos de inscripciones se publican completos, incluso en grupos pequeños. '
@@ -149,6 +159,8 @@ def build(history, details, *, dataset_version=None, expected_courses=None):
         'Los resultados y la asistencia globales solo se publican si su complemento reúne al menos dos cohortes '
         'y 10 inscripciones; esto no constituye anonimización formal.')
     public['methodology'].append('Introducción a Redes, Redes de Datos, Redes de Datos I y Teleinformática se agrupan como Redes de Datos I. Se conserva la denominación original de cada registro sin fusionar cursos ni inscripciones.')
+    public['methodology'].append('La calificación y la marca administrativa son dimensiones distintas: Desaprobado con baja cuenta solo la intersección Desaprobado y B. No se restan todas las marcas B ni se infiere cuándo ocurrió la baja o su causa.')
+    public['methodology'].append('E identifica la marca de egreso visible en la captura. Se cuentan inscripciones con E y, solo en el historial completo, personas únicas con al menos un registro E. No fecha el egreso ni lo atribuye a esta materia; en filtros no se suman personas únicas.')
     validate_public(public)
     return public
 

@@ -43,7 +43,7 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(client.post('/api/stats', json={}).status_code, 405)
 
     def test_incompatible_dataset_blocks_startup(self):
-        d = deepcopy(DOCUMENT); d['schema_version'] = 1
+        d = deepcopy(DOCUMENT); d['schema_version'] = 2
         with patch.object(main, 'connect', return_value=PublicConnection(d)), self.assertRaises(ValueError):
             with TestClient(main.app): pass
 

@@ -34,3 +34,9 @@ Esta comprobación no acredita anonimización formal.
 El conjunto público es una instantánea agregada. No incluye una conexión al portal
 ni una actualización automática. Los datos individuales se conservan fuera de
 este repositorio y de la imagen pública de la aplicación.
+
+Las marcas administrativas B (baja) y E (egreso) son independientes de la
+calificación: solo B ∩ Desaprobado forma el nuevo subgrupo. Los egresados se
+presentan en otro plano, sin cambiar el resultado del curso. No se infiere fecha
+ni causa de la baja o del egreso. Las personas únicas con E se deduplican en el
+historial completo; los filtros muestran inscripciones E, no sumas de personas.

@@ -5,7 +5,7 @@ Estadísticas del recorrido docente de **Alejandro García Lamazon en ISTEA**.
 **Sitio operativo:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
 La publicación de código en GitHub no despliega automáticamente esa instalación.
 
-La versión **2026.12.27.2** completa las etapas 1 a 4 del plan de mejoras.
+La versión **2026.12.28.2** incorpora bajas y egreso sobre las etapas 1 a 4 del plan de mejoras.
 Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes**,
 **990 inscripciones** y **740 estudiantes únicos**, entre 2020 y 2026.
 
@@ -18,8 +18,11 @@ Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes*
 - Carga con tiempo límite, error con reintento, estados vacíos y aviso sin JS.
 - Se explican denominadores, cobertura, resultados y horas sin duración conocida.
 - Se identifican versión de datos, captura y publicación de la web por separado.
+- Desaprobado distingue 179 registros con B y 103 sin B. Las marcas de egreso
+  se presentan aparte: 288 inscripciones E y 256 personas únicas en el historial completo.
+  No se infieren fechas o causas de baja ni se atribuye el egreso al curso.
 
-![Sitio público con el rediseño](docs/etapas34-publico.png)
+![Sitio público con el rediseño](docs/estados28-publico.png)
 
 El diseño usa cabecera horizontal, iconos SVG locales, tonos petróleo/ocre,
 indicadores compactos y tabla desplazable en móvil. Incluye lectura guiada de
@@ -34,11 +37,12 @@ mediante axe; esto no constituye una certificación formal de conformidad.
 - [Cambios del conjunto](docs/CAMBIOS-DATOS.md).
 - [Informe de calidad reproducible](data/quality-report.json).
 - [Plan y estado de las etapas](docs/PLAN-MEJORAS.md).
-- [Validación de esta entrega](docs/VALIDACION-ETAPAS34.md)
+- [Validación de esta entrega](docs/VALIDACION-ESTADOS28.md)
+- [Interpretación de bajas y egreso](docs/ESTADOS-B-E.md)
 - [Prácticas y mapa editorial](docs/MUESTRAS-DOCENTES.md).
 - [Procedimiento de despliegue y reversión](docs/DESPLIEGUE.md)..
 
-`data/public-snapshot.json` es la edición 2026-12-27.1, esquema JSON 2. El sitio
+`data/public-snapshot.json` es la edición 2026-12-28.1, esquema JSON 3. El sitio
 consulta `/api/stats`; `/api/data-quality` comprueba el mismo documento servido.
 Los originales individuales, cookies, credenciales, claves, dumps y configuración
 real de infraestructura no forman parte del repositorio ni de la imagen pública.
@@ -81,8 +85,8 @@ separados, usuario sin root, raíz de solo lectura, imágenes por digest y
 requisitos de producción por hash. No ejecutar `down -v` para actualizar: elimina
 datos persistentes.
 
-**Migración desde esquema 1:** antes de iniciar esta imagen, actualizar el documento
-publicado al esquema 2 mediante importación legítima o el cargador del snapshot
+**Migración desde esquema 1 o 2:** antes de iniciar esta imagen, actualizar el documento
+publicado al esquema 3 mediante importación legítima o el cargador del snapshot
 público, según el tipo de instalación. No sustituir una base institucional por una
 demo para actualizar la interfaz. Respaldar y verificar restauración antes de
 cambiar los datos; conservar imagen y documento anteriores para volver atrás.
@@ -127,7 +131,7 @@ PYTHON=.venv/bin/python npm run test:browser
 ```
 
 Con Chrome instalado puede usarse `BROWSER_EXECUTABLE_PATH` con su ejecutable.
-Las 62 pruebas automatizadas incluyen 26 de Python, 8 de JavaScript y 28 de
+Las 70 pruebas automatizadas incluyen 29 de Python, 10 de JavaScript y 31 de
 navegador. Las pruebas de navegador levantan la aplicación real con un documento público
 y conexión simulada a la base, exclusivamente en loopback. Comprueban carga,
 fallos, reintento, filtros, recuentos pequeños, ausencia de CSV, detalle, texto
