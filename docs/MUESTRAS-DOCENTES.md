@@ -37,3 +37,7 @@ credenciales ni direcciones internas reales.
 La lectura guiada de gráficos acompaña esta sección: recuentos administrativos
 frente a personas, límites del estado de cursada y cobertura incompleta de horas.
 No interpreta diferencias de porcentajes como causas ni como calidad docente.
+
+## Trayectoria metodológica aportada por el docente
+
+En su declaración del 28/12/2026, Alejandro sitúa desde 2022 la incorporación de aprendizaje basado en proyectos (ABP) y problemas reales: los estudiantes diseñan un producto o resuelven un caso del sector. También incorpora prácticas simuladas, microenseñanza y herramientas del oficio. Esta trayectoria se presenta como contexto declarado por el titular; las tres prácticas originales de este portafolio continúan identificadas como muestras, sin asignarlas a una cursada histórica concreta.

@@ -5,7 +5,7 @@ Estadísticas del recorrido docente de **Alejandro García Lamazon en ISTEA**.
 **Sitio operativo:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
 La publicación de código en GitHub no despliega automáticamente esa instalación.
 
-La versión **2026.12.28.4** incorpora encuestas de presentación y cierre e inscripciones a Red Hat, con datos agregados, cobertura parcial y escalas diferenciadas. Conserva el menú fijo, bajas y egreso, y las etapas 1 a 4 del plan de mejoras.
+La versión **2026.12.28.5** suma la evolución metodológica declarada por el docente desde 2022: ABP y problemas reales, prácticas simuladas, microenseñanza y herramientas del oficio. Conserva las encuestas de presentación/cierre, las solicitudes Red Hat, el menú fijo y las estadísticas del historial.
 Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes**,
 **990 inscripciones** y **740 estudiantes únicos**, entre 2020 y 2026.
 

@@ -1,6 +1,6 @@
-import {initSurveys} from './surveys.mjs?v=20261228-surveys2';
+import {initSurveys} from './surveys.mjs?v=20261228-pedagogy';
 'use strict';
-import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel, groupAreas, resultCategories} from './data.mjs?v=20261228-surveys2';
+import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel, groupAreas, resultCategories} from './data.mjs?v=20261228-pedagogy';
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat('es-AR', {maximumFractionDigits:1});
 const fmt = n => n == null ? '—' : nf.format(n);

@@ -88,7 +88,8 @@ Se contrastó nuevamente la propuesta compartida con la implementación y las de
 | Diccionario, changelog, esquema y muestras de QA | Implementado, etapa 2; JSON público y reporte reproducible |
 | Mapa de ejes y prácticas sanitizadas | Implementado, etapa 4; no implica competencias medidas |
 | Cabecera y menú accesibles durante desplazamiento | Implementado en 2026.12.28.3 |
-| Notas históricas de cambios de metodología y vínculo con roles profesionales | Requieren hechos y fechas del titular; no se inventan a partir de porcentajes o títulos de materias |
+| Notas históricas de cambios de metodología | Incorporado: desde 2022, ABP, problemas reales, prácticas simuladas, microenseñanza y herramientas del oficio; declaración del titular del 28/12/2026 |
+| Vínculo con roles profesionales específicos | Pendiente de los roles/experiencia que el titular desee publicar; no se infieren a partir de las materias |
 | Incorporación de presentación, cierre y solicitudes Red Hat | Nueva etapa 5, solicitada el 28/12/2026 |
 
 ### Etapa 5 · Encuestas y escucha docente
@@ -102,3 +103,9 @@ Se contrastó nuevamente la propuesta compartida con la implementación y las de
 - Validación local, comprobación pública HTTPS y publicación en OCI/GitHub. Ver la evidencia de esta entrega en `VALIDACION-ENCUESTAS28.md`.
 
 Queda como mantenimiento recurrente la captura de nuevas cursadas/encuestas y la revisión de opciones nuevas. La integración no crea una sincronización desatendida con Google ni un proceso de invitaciones a Red Hat.
+
+### Nota de trayectoria metodológica · incorporada en 2026.12.28.5
+
+Alejandro informó el 28/12/2026 que desde 2022 comenzó a incorporar aprendizaje basado en proyectos (ABP) y problemas reales, con diseño de productos o resolución de casos propios del sector; también prácticas simuladas, microenseñanza y herramientas del oficio. Se agregó esta descripción en la sección Prácticas, con procedencia explícita y sin atribuirle variaciones en asistencia, aprobación o devoluciones. Se conserva la fecha anual aportada; no se asigna un cuatrimestre ni una implementación uniforme a cada materia.
+
+Este aporte completa el pendiente de evolución metodológica. El vínculo con roles profesionales específicos sigue pendiente de la información que el titular quiera mencionar públicamente.

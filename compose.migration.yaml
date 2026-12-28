@@ -1,6 +1,6 @@
 services:
   migrator:
-    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261228-surveys2}
+    image: ${ISTEA_APP_IMAGE:-istea-docencia-app:20261228-pedagogy}
     platform: linux/arm64
     profiles: [migration]
     entrypoint: [python, /tools/migrate_public_snapshot.py]

@@ -30,6 +30,12 @@ try{
   assert.equal(await page.locator('.survey-instrument').count(),2);
   await page.locator('#survey-year').selectOption('');
   assert.equal(await page.locator('.practice').count(),3);
+  const pedagogy=page.locator('.pedagogical-history');
+  assert.equal(await pedagogy.locator('li').count(),3);
+  assert.match(await pedagogy.innerText(),/DESDE 2022/);
+  assert.match(await pedagogy.innerText(),/aprendizaje basado en proyectos \(ABP\)/);
+  assert.match(await pedagogy.innerText(),/microenseñanza/);
+  assert.match(await pedagogy.innerText(),/aportada por el docente/);
   assert.deepEqual(await page.locator('#student-states .state-metric strong').allTextContents(),['345','288','256']);
   assert.match(await page.locator('#outcomes').innerText(),/179/);
   assert.match(await page.locator('#outcomes').innerText(),/103/);
@@ -82,7 +88,7 @@ try{
   const receipt={status:'passed',checked_at:new Date().toISOString(),url:base,release:expected.version,
     dataset_version:actual.dataset_version,courses:39,subjects:4,enrollments:990,
     https_headers:'passed',public_routes:'passed',filters:'passed',course_detail:'passed',
-    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true,sticky_header:'passed',anchor_clearance:'passed',surveys:{responses:464,presentation:258,closing:102,redhat_requests:104,scales:'separate',filters:'passed'}};
+    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true,sticky_header:'passed',anchor_clearance:'passed',pedagogical_history:'declared-by-owner-since-2022',surveys:{responses:464,presentation:258,closing:102,redhat_requests:104,scales:'separate',filters:'passed'}};
   writeFileSync('test-results/public-verification.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));await context.close();
 }finally{await browser.close();}
