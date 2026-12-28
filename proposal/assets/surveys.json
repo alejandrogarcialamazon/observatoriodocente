@@ -1,0 +1,1321 @@
+{
+  "schema_version": 1,
+  "dataset_version": "2026-12-28.1",
+  "captured_on": "2026-12-28",
+  "coverage": {
+    "workbooks": 18,
+    "survey_sheets": 18,
+    "auxiliary_sheets": 1,
+    "auxiliary_rows": 47,
+    "raw_responses": 464,
+    "duplicate_responses": 0,
+    "responses": 464,
+    "first_response_on": "2024-08-14",
+    "last_response_on": "2026-12-17"
+  },
+  "groups": [
+    {
+      "kind": "closing",
+      "year": 2025,
+      "subject": "Sin materia acreditada",
+      "instrument": "closing-v1",
+      "responses": 39,
+      "forms": 2,
+      "questions": [
+        {
+          "id": "support",
+          "label": "Acompañamiento",
+          "mode": "single",
+          "base": 39,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Sí, siempre tuve espacio para consultar o pedir ayuda",
+              "count": 39
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "contents",
+          "label": "Contenidos",
+          "mode": "single",
+          "base": 39,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Claros y aplicables",
+              "count": 39
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "practice",
+          "label": "Aporte de la práctica",
+          "mode": "single",
+          "base": 39,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Sí, totalmente",
+              "count": 39
+            },
+            {
+              "label": "No mucho, me faltó tiempo o acompañamiento",
+              "count": 0
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "application",
+          "label": "Aplicación al mundo IT",
+          "mode": "single",
+          "base": 39,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Sí, me dio herramientas concretas",
+              "count": 36
+            },
+            {
+              "label": "Más o menos, algo aprendí",
+              "count": 3
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "communication",
+          "label": "Comunicación",
+          "mode": "single",
+          "base": 39,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Clara y directa",
+              "count": 37
+            },
+            {
+              "label": "Podría haber sido más fluida",
+              "count": 2
+            },
+            {
+              "label": "A veces sentí que no podía expresar mis dudas",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": [
+        {
+          "id": "labs",
+          "label": "Práctica y laboratorios",
+          "count": 15
+        },
+        {
+          "id": "pace",
+          "label": "Tiempo y ritmo",
+          "count": 7
+        },
+        {
+          "id": "examples",
+          "label": "Ejemplos y casos",
+          "count": 5
+        },
+        {
+          "id": "materials",
+          "label": "Materiales y recursos",
+          "count": 3
+        },
+        {
+          "id": "assessment",
+          "label": "Evaluación",
+          "count": 7
+        },
+        {
+          "id": "tools",
+          "label": "Herramientas",
+          "count": 7
+        }
+      ]
+    },
+    {
+      "kind": "closing",
+      "year": 2026,
+      "subject": "Sin materia acreditada",
+      "instrument": "closing-v1",
+      "responses": 63,
+      "forms": 2,
+      "questions": [
+        {
+          "id": "support",
+          "label": "Acompañamiento",
+          "mode": "single",
+          "base": 63,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Sí, siempre tuve espacio para consultar o pedir ayuda",
+              "count": 63
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "contents",
+          "label": "Contenidos",
+          "mode": "single",
+          "base": 63,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Claros y aplicables",
+              "count": 63
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "practice",
+          "label": "Aporte de la práctica",
+          "mode": "single",
+          "base": 63,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Sí, totalmente",
+              "count": 62
+            },
+            {
+              "label": "No mucho, me faltó tiempo o acompañamiento",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "application",
+          "label": "Aplicación al mundo IT",
+          "mode": "single",
+          "base": 63,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Sí, me dio herramientas concretas",
+              "count": 61
+            },
+            {
+              "label": "Más o menos, algo aprendí",
+              "count": 2
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "communication",
+          "label": "Comunicación",
+          "mode": "single",
+          "base": 63,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Clara y directa",
+              "count": 61
+            },
+            {
+              "label": "Podría haber sido más fluida",
+              "count": 1
+            },
+            {
+              "label": "A veces sentí que no podía expresar mis dudas",
+              "count": 1
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": [
+        {
+          "id": "labs",
+          "label": "Práctica y laboratorios",
+          "count": 21
+        },
+        {
+          "id": "pace",
+          "label": "Tiempo y ritmo",
+          "count": 9
+        },
+        {
+          "id": "examples",
+          "label": "Ejemplos y casos",
+          "count": 15
+        },
+        {
+          "id": "materials",
+          "label": "Materiales y recursos",
+          "count": 7
+        },
+        {
+          "id": "assessment",
+          "label": "Evaluación",
+          "count": 10
+        },
+        {
+          "id": "tools",
+          "label": "Herramientas",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "kind": "presentation",
+      "year": 2024,
+      "subject": "Redes de Datos I",
+      "instrument": "levels-v1",
+      "responses": 32,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 32,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 8
+            },
+            {
+              "label": "Bajo",
+              "count": 14
+            },
+            {
+              "label": "Medio",
+              "count": 8
+            },
+            {
+              "label": "Alto",
+              "count": 2
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 32,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 11
+            },
+            {
+              "label": "Bajo",
+              "count": 16
+            },
+            {
+              "label": "Medio",
+              "count": 5
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 32,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 1
+            },
+            {
+              "label": "Bajo",
+              "count": 8
+            },
+            {
+              "label": "Medio",
+              "count": 11
+            },
+            {
+              "label": "Alto",
+              "count": 12
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 32,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 22
+            },
+            {
+              "label": "Bajo",
+              "count": 9
+            },
+            {
+              "label": "Medio",
+              "count": 1
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2024,
+      "subject": "Sistemas Operativos I",
+      "instrument": "levels-v1",
+      "responses": 38,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 38,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 3
+            },
+            {
+              "label": "Bajo",
+              "count": 15
+            },
+            {
+              "label": "Medio",
+              "count": 19
+            },
+            {
+              "label": "Alto",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 38,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 7
+            },
+            {
+              "label": "Bajo",
+              "count": 19
+            },
+            {
+              "label": "Medio",
+              "count": 11
+            },
+            {
+              "label": "Alto",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 38,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 1
+            },
+            {
+              "label": "Bajo",
+              "count": 3
+            },
+            {
+              "label": "Medio",
+              "count": 21
+            },
+            {
+              "label": "Alto",
+              "count": 13
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 38,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 19
+            },
+            {
+              "label": "Bajo",
+              "count": 11
+            },
+            {
+              "label": "Medio",
+              "count": 8
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2025,
+      "subject": "Redes de Datos I",
+      "instrument": "levels-v1",
+      "responses": 35,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 35,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 3
+            },
+            {
+              "label": "Bajo",
+              "count": 16
+            },
+            {
+              "label": "Medio",
+              "count": 15
+            },
+            {
+              "label": "Alto",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 35,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 1
+            },
+            {
+              "label": "Bajo",
+              "count": 22
+            },
+            {
+              "label": "Medio",
+              "count": 10
+            },
+            {
+              "label": "Alto",
+              "count": 2
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 35,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 0
+            },
+            {
+              "label": "Bajo",
+              "count": 7
+            },
+            {
+              "label": "Medio",
+              "count": 17
+            },
+            {
+              "label": "Alto",
+              "count": 11
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 35,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 27
+            },
+            {
+              "label": "Bajo",
+              "count": 6
+            },
+            {
+              "label": "Medio",
+              "count": 2
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2025,
+      "subject": "Sistemas Operativos I",
+      "instrument": "levels-v1",
+      "responses": 44,
+      "forms": 2,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 44,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 11
+            },
+            {
+              "label": "Bajo",
+              "count": 19
+            },
+            {
+              "label": "Medio",
+              "count": 14
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 44,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 17
+            },
+            {
+              "label": "Bajo",
+              "count": 22
+            },
+            {
+              "label": "Medio",
+              "count": 5
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 44,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 4
+            },
+            {
+              "label": "Bajo",
+              "count": 6
+            },
+            {
+              "label": "Medio",
+              "count": 21
+            },
+            {
+              "label": "Alto",
+              "count": 13
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 44,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 29
+            },
+            {
+              "label": "Bajo",
+              "count": 10
+            },
+            {
+              "label": "Medio",
+              "count": 5
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2026,
+      "subject": "Redes de Datos I",
+      "instrument": "levels-v1",
+      "responses": 19,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 19,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 7
+            },
+            {
+              "label": "Bajo",
+              "count": 5
+            },
+            {
+              "label": "Medio",
+              "count": 4
+            },
+            {
+              "label": "Alto",
+              "count": 3
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 19,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 6
+            },
+            {
+              "label": "Bajo",
+              "count": 6
+            },
+            {
+              "label": "Medio",
+              "count": 6
+            },
+            {
+              "label": "Alto",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 19,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 1
+            },
+            {
+              "label": "Bajo",
+              "count": 2
+            },
+            {
+              "label": "Medio",
+              "count": 9
+            },
+            {
+              "label": "Alto",
+              "count": 7
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 19,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 11
+            },
+            {
+              "label": "Bajo",
+              "count": 5
+            },
+            {
+              "label": "Medio",
+              "count": 3
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2026,
+      "subject": "Redes de Datos II",
+      "instrument": "levels-v1",
+      "responses": 11,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 11,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 0
+            },
+            {
+              "label": "Bajo",
+              "count": 7
+            },
+            {
+              "label": "Medio",
+              "count": 3
+            },
+            {
+              "label": "Alto",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 11,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 1
+            },
+            {
+              "label": "Bajo",
+              "count": 6
+            },
+            {
+              "label": "Medio",
+              "count": 4
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 11,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 0
+            },
+            {
+              "label": "Bajo",
+              "count": 3
+            },
+            {
+              "label": "Medio",
+              "count": 4
+            },
+            {
+              "label": "Alto",
+              "count": 4
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 11,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 7
+            },
+            {
+              "label": "Bajo",
+              "count": 1
+            },
+            {
+              "label": "Medio",
+              "count": 3
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2026,
+      "subject": "Redes de Datos II",
+      "instrument": "levels-v2",
+      "responses": 25,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "multiple",
+          "base": 25,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 1
+            },
+            {
+              "label": "Inicial",
+              "count": 21
+            },
+            {
+              "label": "Intermedio",
+              "count": 7
+            },
+            {
+              "label": "Avanzado",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "multiple",
+          "base": 25,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 0
+            },
+            {
+              "label": "Inicial",
+              "count": 17
+            },
+            {
+              "label": "Intermedio",
+              "count": 9
+            },
+            {
+              "label": "Avanzado",
+              "count": 2
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "os",
+          "label": "Entorno para cursar",
+          "mode": "multiple",
+          "base": 25,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Windows",
+              "count": 22
+            },
+            {
+              "label": "Linux",
+              "count": 14
+            },
+            {
+              "label": "macOS",
+              "count": 2
+            },
+            {
+              "label": "Virtualización / WSL2",
+              "count": 15
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2026,
+      "subject": "Sistemas Operativos I",
+      "instrument": "levels-v1",
+      "responses": 27,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "single",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 6
+            },
+            {
+              "label": "Bajo",
+              "count": 12
+            },
+            {
+              "label": "Medio",
+              "count": 7
+            },
+            {
+              "label": "Alto",
+              "count": 2
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "single",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 10
+            },
+            {
+              "label": "Bajo",
+              "count": 9
+            },
+            {
+              "label": "Medio",
+              "count": 7
+            },
+            {
+              "label": "Alto",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "windows",
+          "label": "Windows",
+          "mode": "single",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 0
+            },
+            {
+              "label": "Bajo",
+              "count": 6
+            },
+            {
+              "label": "Medio",
+              "count": 11
+            },
+            {
+              "label": "Alto",
+              "count": 10
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "docker",
+          "label": "Docker",
+          "mode": "single",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 17
+            },
+            {
+              "label": "Bajo",
+              "count": 6
+            },
+            {
+              "label": "Medio",
+              "count": 4
+            },
+            {
+              "label": "Alto",
+              "count": 0
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "presentation",
+      "year": 2026,
+      "subject": "Sistemas Operativos I",
+      "instrument": "levels-v2",
+      "responses": 27,
+      "forms": 1,
+      "questions": [
+        {
+          "id": "networking",
+          "label": "Networking",
+          "mode": "multiple",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 6
+            },
+            {
+              "label": "Inicial",
+              "count": 14
+            },
+            {
+              "label": "Intermedio",
+              "count": 7
+            },
+            {
+              "label": "Avanzado",
+              "count": 1
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "linux",
+          "label": "Linux",
+          "mode": "multiple",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Ninguno",
+              "count": 10
+            },
+            {
+              "label": "Inicial",
+              "count": 14
+            },
+            {
+              "label": "Intermedio",
+              "count": 2
+            },
+            {
+              "label": "Avanzado",
+              "count": 2
+            }
+          ],
+          "published": true
+        },
+        {
+          "id": "os",
+          "label": "Entorno para cursar",
+          "mode": "multiple",
+          "base": 27,
+          "missing": 0,
+          "unmapped": 0,
+          "options": [
+            {
+              "label": "Windows",
+              "count": 25
+            },
+            {
+              "label": "Linux",
+              "count": 3
+            },
+            {
+              "label": "macOS",
+              "count": 1
+            },
+            {
+              "label": "Virtualización / WSL2",
+              "count": 12
+            }
+          ],
+          "published": true
+        }
+      ],
+      "topics": []
+    },
+    {
+      "kind": "redhat",
+      "year": 2025,
+      "subject": "Sin materia acreditada",
+      "instrument": "requests-v1",
+      "responses": 48,
+      "forms": 2,
+      "questions": [],
+      "topics": []
+    },
+    {
+      "kind": "redhat",
+      "year": 2026,
+      "subject": "Sin materia acreditada",
+      "instrument": "requests-v1",
+      "responses": 56,
+      "forms": 2,
+      "questions": [],
+      "topics": []
+    }
+  ]
+}

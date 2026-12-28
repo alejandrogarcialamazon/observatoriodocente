@@ -74,6 +74,20 @@ def restore_test(cfg,ciphertext,expected_hash):
           (SELECT document FROM archive.snapshots ORDER BY id DESC LIMIT 1) a WHERE p.id=1;"""
         result=json.loads(run(['/usr/bin/docker','exec','--user','0','-i',name,'psql','-v','ON_ERROR_STOP=1',
             '-At','-U','restore_owner','-d','istea_check'],input=query.encode()).decode())
+        survey_table=run(['/usr/bin/docker','exec','--user','0','-i',name,'psql','-At','-U','restore_owner','-d','istea_check'],input=b"SELECT to_regclass('archive.survey_publication') IS NOT NULL;").decode().strip()
+        if survey_table=='t':
+            survey_query="""SELECT json_build_object(
+              'public_responses',(s.document->'coverage'->>'responses')::int,
+              'private_responses',(SELECT count(*) FROM archive.survey_responses WHERE batch_id=b.batch_id),
+              'unique_responses',(SELECT count(*) FROM archive.survey_responses WHERE batch_id=b.batch_id AND NOT duplicate),
+              'sources',(SELECT count(*) FROM archive.survey_sources WHERE batch_id=b.batch_id),
+              'answers',(SELECT count(*) FROM archive.survey_answers WHERE batch_id=b.batch_id),
+              'source_digest',(SELECT md5(string_agg(source_id||sha256||document::text,'' ORDER BY source_id)) FROM archive.survey_sources WHERE batch_id=b.batch_id))
+              FROM published.surveys s CROSS JOIN archive.survey_publication b WHERE s.id=1 AND b.id=1;"""
+            survey=json.loads(run(['/usr/bin/docker','exec','--user','0','-i',name,'psql','-v','ON_ERROR_STOP=1','-At','-U','restore_owner','-d','istea_check'],input=survey_query.encode()).decode())
+            if survey['public_responses']!=survey['unique_responses'] or survey['sources']<1 or survey['answers']<survey['private_responses']:
+                raise BackupError('restored_survey_mismatch')
+            result['surveys']=survey
         if not (result['public_courses']>0 and result['public_courses']==result['private_history_courses']==result['private_detail_courses'] and result['archive_snapshots']>=1):
             raise BackupError('restore_content_mismatch')
         return result

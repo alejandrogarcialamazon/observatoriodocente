@@ -25,6 +25,12 @@ CREATE TABLE published.dashboard (
   document jsonb NOT NULL
 );
 GRANT SELECT ON published.dashboard TO istea_reader;
+CREATE TABLE published.surveys (
+  id integer PRIMARY KEY CHECK (id=1),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  document jsonb NOT NULL
+);
+GRANT SELECT ON published.surveys TO istea_reader;
 ALTER ROLE istea_reader SET default_transaction_read_only = on;
 ALTER ROLE istea_reader SET statement_timeout = '3s';
 SQL

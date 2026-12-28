@@ -15,7 +15,7 @@ for name in ['owner_password','reader_password']:
     path.chmod(0o444)
 env=root/'.env'
 if not env.exists():
-    env.write_text('SITE_DOMAIN=docencia.example.org\nISTEA_APP_IMAGE=istea-docencia-app:20261228-menu\n'
+    env.write_text('SITE_DOMAIN=docencia.example.org\nISTEA_APP_IMAGE=istea-docencia-app:20261228-surveys2\n'
         +'ISTEA_DATASET_VERSION=2026-12-28.1\nISTEA_EXPECTED_COURSES=39\n'
         +f'IMPORT_UID={os.getuid()}\nIMPORT_GID={os.getgid()}\n');env.chmod(0o600)
 (root/'scripts/init-db.sh').chmod(0o755)

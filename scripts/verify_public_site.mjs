@@ -19,7 +19,16 @@ try{
   assert.equal(headers['x-frame-options'],'DENY');
   await page.locator('#selection').filter({hasText:'39 de 39 cursos'}).waitFor();
   await page.locator('#web-version').filter({hasText:expected.version}).waitFor();
-  assert.equal(await page.locator('.site-header nav a').count(),4);
+  assert.equal(await page.locator('.site-header nav a').count(),5);
+  await page.locator('#survey-status').filter({hasText:'464 respuestas'}).waitFor();
+  assert.deepEqual(await page.locator('#survey-metrics strong').allTextContents(),['258','102','104']);
+  const expectedSurveys=JSON.parse(readFileSync(new URL('../data/survey-snapshot.json',import.meta.url)));
+  assert.deepEqual(await (await page.request.get(new URL('/api/surveys',base).href)).json(),expectedSurveys);
+  await page.locator('#survey-year').selectOption('2024');
+  assert.deepEqual(await page.locator('#survey-metrics strong').allTextContents(),['70','0','0']);
+  await page.locator('#survey-year').selectOption('2026');
+  assert.equal(await page.locator('.survey-instrument').count(),2);
+  await page.locator('#survey-year').selectOption('');
   assert.equal(await page.locator('.practice').count(),3);
   assert.deepEqual(await page.locator('#student-states .state-metric strong').allTextContents(),['345','288','256']);
   assert.match(await page.locator('#outcomes').innerText(),/179/);
@@ -52,7 +61,7 @@ try{
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));
     assert.ok(Math.abs((await page.locator('.site-header').boundingBox()).y)<1);
-    for(const id of ['historial','muestras','metodologia']){
+    for(const id of ['historial','encuestas','muestras','metodologia']){
       await page.locator(`.site-header nav a[href="#${id}"]`).click();
       await page.waitForFunction(id=>{
         const target=document.getElementById(id).getBoundingClientRect();
@@ -60,13 +69,20 @@ try{
         return target.top>=header.bottom-1&&target.top<header.bottom+90;
       },id);
     }
-    await page.screenshot({path:`test-results/public-menu-${width}.png`});
+    await page.locator('.site-header nav a[href="#encuestas"]').click();
+    await page.waitForFunction(()=>document.getElementById('encuestas').getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().bottom-1);
+    await page.waitForFunction(()=>document.querySelector('.site-header nav a[aria-current="location"]')?.getAttribute('href')==='#encuestas');
+    await page.screenshot({path:`test-results/public-surveys-${width}.png`});
+    await page.locator('.survey-themes').first().locator('summary').click();
+    const a11y=await page.evaluate(()=>axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}}));
+    assert.deepEqual(a11y.violations.map(v=>v.id),[]);
+    await page.locator('.survey-themes').first().locator('summary').click();
   }
   assert.deepEqual(errors,[]);
   const receipt={status:'passed',checked_at:new Date().toISOString(),url:base,release:expected.version,
     dataset_version:actual.dataset_version,courses:39,subjects:4,enrollments:990,
     https_headers:'passed',public_routes:'passed',filters:'passed',course_detail:'passed',
-    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true,sticky_header:'passed',anchor_clearance:'passed'};
+    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true,sticky_header:'passed',anchor_clearance:'passed',surveys:{responses:464,presentation:258,closing:102,redhat_requests:104,scales:'separate',filters:'passed'}};
   writeFileSync('test-results/public-verification.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));await context.close();
 }finally{await browser.close();}

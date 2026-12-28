@@ -72,3 +72,7 @@ según `scripts/init-db.sh`, restaurar primero en una base aislada con
 
 No restaurar sobre producción para probar una copia. Una copia en otro host no
 demuestra por sí sola separación geográfica.
+
+## Encuestas (28/12/2026)
+
+Si existe el módulo de encuestas, cada restauración también verifica el lote publicado, las fuentes y respuestas privadas, las respuestas a preguntas y la conciliación de respuestas únicas con el agregado público. El recibo incluye un digest del archivo de fuentes para compararlo con el origen. La ausencia del módulo en copias anteriores se admite sin inventar registros. Se conserva el horario y la política de retención existentes.

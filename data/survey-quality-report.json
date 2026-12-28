@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "responses": 464,
+  "groups": 13,
+  "checks": [
+    "allowlisted-fields",
+    "controlled-labels",
+    "counts",
+    "denominators",
+    "no-free-text",
+    "small-group-complements",
+    "coverage"
+  ]
+}

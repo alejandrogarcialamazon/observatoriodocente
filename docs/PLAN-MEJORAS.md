@@ -76,3 +76,29 @@ Se mantiene la VM existente, Docker y PostgreSQL, sin añadir servicios de pago.
 Los informes y documentos se generan como archivos; las pruebas de navegador no
 corren permanentemente en la VM. El estado verificado de esta entrega figura en
 [VALIDACION-ETAPAS34.md](VALIDACION-ETAPAS34.md).
+
+## Revisión del plan original · 28/12/2026
+
+Se contrastó nuevamente la propuesta compartida con la implementación y las decisiones posteriores del titular:
+
+| Propuesta | Estado |
+|---|---|
+| Carga, fallos, definiciones, asistencia, horas y lectura de gráficos | Implementado y probado, etapas 1–3 |
+| CSV y regla de cohortes | CSV retirado a pedido; inscriptos exactos; resultados y asistencia protegidos |
+| Diccionario, changelog, esquema y muestras de QA | Implementado, etapa 2; JSON público y reporte reproducible |
+| Mapa de ejes y prácticas sanitizadas | Implementado, etapa 4; no implica competencias medidas |
+| Cabecera y menú accesibles durante desplazamiento | Implementado en 2026.12.28.3 |
+| Notas históricas de cambios de metodología y vínculo con roles profesionales | Requieren hechos y fechas del titular; no se inventan a partir de porcentajes o títulos de materias |
+| Incorporación de presentación, cierre y solicitudes Red Hat | Nueva etapa 5, solicitada el 28/12/2026 |
+
+### Etapa 5 · Encuestas y escucha docente
+
+- Inventario de 18 planillas únicas, 18 hojas de respuestas y una auxiliar; captura privada con trazabilidad y hashes.
+- Archivo relacional privado e importación transaccional idempotente, sin rutas de escritura públicas.
+- Proyección pública controlada y validada, con reglas de cohortes pequeñas y complementos.
+- 258 respuestas de presentación, 102 de cierre y 104 solicitudes Red Hat. Separación de escalas, tipos de actividad y año de respuesta.
+- Vista con filtro propio, denominadores, faltantes, selección múltiple, cobertura parcial y reglas transparentes para menciones a temas. Sin citas identificables ni comparaciones causales.
+- Ensayo en PostgreSQL aislado, reversión de transacción e importación repetida; controles de lectura y restauración externa antes y después.
+- Validación local, comprobación pública HTTPS y publicación en OCI/GitHub. Ver la evidencia de esta entrega en `VALIDACION-ENCUESTAS28.md`.
+
+Queda como mantenimiento recurrente la captura de nuevas cursadas/encuestas y la revisión de opciones nuevas. La integración no crea una sincronización desatendida con Google ni un proceso de invitaciones a Red Hat.

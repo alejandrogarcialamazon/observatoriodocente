@@ -11,6 +11,8 @@ PGPASSFILE="$passfile" psql -X -w -h 127.0.0.1 -U istea_reader -d istea -v ON_ER
 SELECT CASE WHEN current_user='istea_reader'
  AND has_schema_privilege(current_user,'published','USAGE')
  AND has_table_privilege(current_user,'published.dashboard','SELECT')
+ AND has_table_privilege(current_user,'published.surveys','SELECT')
+ AND NOT has_table_privilege(current_user,'published.surveys','UPDATE')
  AND NOT has_schema_privilege(current_user,'archive','USAGE')
  AND NOT has_table_privilege(current_user,'published.dashboard','UPDATE')
  THEN 'PASS: reader authentication and isolated privileges' ELSE 'FAIL' END;

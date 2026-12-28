@@ -10,11 +10,14 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 import psycopg
 if __package__:
     from .public_data import validate_public
+    from .surveys import validate_surveys
 else:
     from public_data import validate_public
+    from surveys import validate_surveys
 
 STATIC=Path(__file__).parent/'static'
 cache={'value':None,'until':0.0}
+survey_cache={'value':None,'until':0.0}
 cache_lock=threading.Lock()
 rate_lock=threading.Lock()
 rate={}
@@ -33,6 +36,16 @@ def dataset():
         validate_public(row[0])
         cache.update(value=row[0],until=time.monotonic()+60)
         return cache['value']
+
+def survey_dataset():
+    with cache_lock:
+        if survey_cache['until']>time.monotonic():return survey_cache['value']
+        with connect() as conn:
+            row=conn.execute('SELECT document FROM published.surveys WHERE id=1').fetchone()
+        if row is None:raise RuntimeError('Missing survey snapshot')
+        validate_surveys(row[0])
+        survey_cache.update(value=row[0],until=time.monotonic()+60)
+        return survey_cache['value']
 
 @asynccontextmanager
 async def lifespan(app):
@@ -82,11 +95,15 @@ def stats():
 def data_quality():
     return JSONResponse(validate_public(dataset()),headers={'Cache-Control':'public, max-age=60'})
 
+@app.api_route('/api/surveys',methods=['GET','HEAD'])
+def survey_stats():
+    return JSONResponse(survey_dataset(),headers={'Cache-Control':'public, max-age=60'})
+
 @app.api_route('/',methods=['GET','HEAD'])
 def index(): return FileResponse(STATIC/'index.html',headers={'Cache-Control':'no-cache'})
 
 @app.api_route('/assets/{name}',methods=['GET','HEAD'])
 def asset(name:str):
     if name not in {'app.js','data.mjs','style.css','istea-logo.svg','alejandro.png',
-                    'release.json','data-dictionary.md','data-changelog.md'}: return Response(status_code=404)
+                    'release.json','data-dictionary.md','data-changelog.md','surveys.mjs'}: return Response(status_code=404)
     return FileResponse(STATIC/name,headers={'Cache-Control':'public, max-age=3600'})

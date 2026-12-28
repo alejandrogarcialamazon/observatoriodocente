@@ -5,7 +5,7 @@ Estadísticas del recorrido docente de **Alejandro García Lamazon en ISTEA**.
 **Sitio operativo:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
 La publicación de código en GitHub no despliega automáticamente esa instalación.
 
-La versión **2026.12.28.3** fija la cabecera y el menú durante el desplazamiento. Los enlaces dejan los títulos visibles, con ajuste automático al tamaño de la pantalla. Incluye bajas y egreso sobre las etapas 1 a 4 del plan de mejoras.
+La versión **2026.12.28.4** incorpora encuestas de presentación y cierre e inscripciones a Red Hat, con datos agregados, cobertura parcial y escalas diferenciadas. Conserva el menú fijo, bajas y egreso, y las etapas 1 a 4 del plan de mejoras.
 Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes**,
 **990 inscripciones** y **740 estudiantes únicos**, entre 2020 y 2026.
 
@@ -36,6 +36,7 @@ mediante axe; esto no constituye una certificación formal de conformidad.
 - [Metodología](docs/METODOLOGIA.md).
 - [Cambios del conjunto](docs/CAMBIOS-DATOS.md).
 - [Informe de calidad reproducible](data/quality-report.json).
+- [Encuestas: método, diccionario y límites](docs/ENCUESTAS.md).
 - [Plan y estado de las etapas](docs/PLAN-MEJORAS.md).
 - [Validación de esta entrega](docs/VALIDACION-ESTADOS28.md)
 - [Interpretación de bajas y egreso](docs/ESTADOS-B-E.md)
@@ -131,7 +132,7 @@ PYTHON=.venv/bin/python npm run test:browser
 ```
 
 Con Chrome instalado puede usarse `BROWSER_EXECUTABLE_PATH` con su ejecutable.
-Las 74 pruebas automatizadas incluyen 29 de Python, 10 de JavaScript y 35 de
+Las 89 pruebas automatizadas incluyen 39 de Python, 13 de JavaScript y 37 de
 navegador. Las pruebas de navegador levantan la aplicación real con un documento público
 y conexión simulada a la base, exclusivamente en loopback. Comprueban carga,
 fallos, reintento, filtros, recuentos pequeños, ausencia de CSV, detalle, texto
@@ -157,3 +158,9 @@ están en [backup/](backup/README.md); sus accesos efectivos no se distribuyen.
 Este portafolio personal no es un sitio oficial de ISTEA. El logo y la fotografía
 se conservan como fueron aportados, con sus propios derechos. La publicación no
 concede por sí sola una licencia abierta; no se añadió una sin decisión del titular.
+
+## Encuestas
+
+La API `GET /api/surveys` ofrece un conjunto independiente: 464 respuestas de 18 planillas, entre 2024 y 2026. Hay 258 presentaciones, 102 cierres y 104 solicitudes a Red Hat. El filtro es por año de respuesta y no cambia las estadísticas de cursos. Las escalas anteriores y descriptivas se muestran por separado; Red Hat representa solicitudes, sin inferir cuentas o certificaciones. Ver [método e importación](docs/ENCUESTAS.md).
+
+La importación administrativa usa `scripts/import_surveys.py`, una captura privada y el secreto del propietario en un contenedor transitorio. Es transaccional e idempotente y conserva fuentes, preguntas, respuestas y respuestas a preguntas en `archive`; la web sólo lee el agregado validado de `published.surveys`. No subir capturas, XLSX originales, correos ni textos de estudiantes al repositorio. La demo estática usa exactamente el mismo agregado, código y estilos del sitio.

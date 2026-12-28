@@ -17,16 +17,18 @@ class PublicConnection:
     def __enter__(self): return self
     def __exit__(self, *args): return False
     def execute(self, query):
-        if query not in ('SELECT document FROM published.dashboard WHERE id=1', 'SELECT 1'):
+        if query not in ('SELECT document FROM published.dashboard WHERE id=1', 'SELECT 1', 'SELECT document FROM published.surveys WHERE id=1'):
             raise AssertionError('Unexpected database access')
         return self
     def fetchone(self): return (self.document,)
+
 
 
 class ApiTests(unittest.TestCase):
     def setUp(self):
         main.cache.update(value=None, until=0)
         main.rate.clear()
+        main.survey_cache.update(value=None,until=0)
 
     def test_quality_and_stats_describe_same_document(self):
         with patch.object(main, 'connect', return_value=PublicConnection(DOCUMENT)), TestClient(main.app) as client:

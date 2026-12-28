@@ -1,5 +1,6 @@
+import {initSurveys} from './surveys.mjs?v=20261228-surveys2';
 'use strict';
-import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel, groupAreas, resultCategories} from './data.mjs?v=20261228-menu';
+import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel, groupAreas, resultCategories} from './data.mjs?v=20261228-surveys2';
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat('es-AR', {maximumFractionDigits:1});
 const fmt = n => n == null ? '—' : nf.format(n);
@@ -122,7 +123,7 @@ $('detail').addEventListener('keydown',event=>{
   else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
 });
 function updateNavigation(){
-  const active=['#historial','#muestras','#metodologia'].includes(location.hash)?location.hash:'#main';
+  const active=['#historial','#encuestas','#muestras','#metodologia'].includes(location.hash)?location.hash:'#main';
   for(const link of document.querySelectorAll('.site-header nav a')){
     const current=link.getAttribute('href')===active;link.classList.toggle('active',current);
     if(current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
@@ -136,3 +137,5 @@ function measureHeader(){document.documentElement.style.setProperty('--header-he
 measureHeader();
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(measureHeader).observe(siteHeader);
 window.addEventListener('resize',measureHeader);
+
+initSurveys();

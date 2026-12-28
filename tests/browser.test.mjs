@@ -40,6 +40,7 @@ async function pageTest(fn, options = {}) {
 async function loaded(page) {
   await page.goto(base);
   await page.locator('#selection').filter({hasText: '39 de 39 cursos'}).waitFor();
+  await page.locator('#survey-status').filter({hasText:'464 respuestas'}).waitFor();
 }
 test('full view, capture/version labels, denominators, detail and no CSV export', async () => pageTest(async page => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -191,7 +192,7 @@ test('mobile layout keeps the page width and course detail usable', async () => 
 test('horizontal layout uses the screen and keeps charts in the first viewport', async () => pageTest(async page => {
   await loaded(page);
   assert.equal(await page.locator('.sidebar').count(),0);
-  assert.equal(await page.locator('.site-header nav a').count(),4);
+  assert.equal(await page.locator('.site-header nav a').count(),5);
   const main=await page.locator('main').boundingBox();
   assert.ok(main.width>1300 && main.x<45);
   const metrics=await page.locator('#metrics').boundingBox();
@@ -221,8 +222,8 @@ test('responsive layouts and horizontal table work from 320 to 1920 pixels', asy
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.equal(await page.locator('.site-header nav').isVisible(),true);
     if(width<=390){
-      const table=page.locator('.table-wrap'); await table.focus(); await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(()=>document.querySelector('.table-wrap').scrollLeft>0);
+      const table=page.locator('#historial .table-wrap'); await table.focus(); await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(()=>document.querySelector('#historial .table-wrap').scrollLeft>0);
     }
   },{viewport:{width,height:900}}));
 });
@@ -315,8 +316,9 @@ test('header stays visible and anchors clear it on desktop and mobile',async t=>
     await loaded(page);
     await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));
     const header=await page.locator('.site-header').boundingBox();assert.ok(Math.abs(header.y)<1);
-    for(const id of ['historial','muestras','metodologia']){
+    for(const id of ['historial','encuestas','muestras','metodologia']){
       await page.locator(`.site-header a[href="#${id}"]`).click();
+      await page.waitForFunction(id=>document.querySelector('.site-header nav a[aria-current="location"]')?.getAttribute('href')==='#'+id,id);
       await page.waitForFunction(id=>{
         const heading=document.getElementById(id).getBoundingClientRect();
         const header=document.querySelector('.site-header').getBoundingClientRect();
@@ -333,4 +335,22 @@ test('anchor clearance follows header height when layout changes',async()=>pageT
   await page.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'))-document.querySelector('.site-header').getBoundingClientRect().height)<1);
   await page.locator('.site-header a[href="#historial"]').click();
   await page.waitForFunction(()=>document.getElementById('historial').getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().bottom);
+}));
+
+test('surveys load independently, preserve scales and filter by response year',async()=>pageTest(async page=>{
+ await loaded(page);assert.deepEqual(await page.locator('#survey-metrics strong').allTextContents(),['258','102','104']);
+ assert.equal(await page.locator('#survey-closing .survey-question').count(),5);
+ await page.locator('#survey-year').selectOption('2024');assert.deepEqual(await page.locator('#survey-metrics strong').allTextContents(),['70','0','0']);
+ assert.match(await page.locator('#survey-closing').innerText(),/No hay encuestas/);
+ await page.locator('#subject').selectOption('Redes de Datos I');assert.equal(await page.locator('#course-rows tr').count(),20);
+ assert.deepEqual(await page.locator('#survey-metrics strong').allTextContents(),['70','0','0']);
+ await page.locator('#survey-year').selectOption('2026');assert.equal(await page.locator('.survey-instrument').count(),2);
+ assert.match(await page.locator('#survey-presentation').innerText(),/selección múltiple/);
+ assert.deepEqual(await page.locator('#survey-metrics strong').allTextContents(),['109','63','56']);
+}));
+test('survey error retries cleanly and does not prevent course loading',async()=>pageTest(async page=>{
+ let fail=true;await page.route('**/api/surveys',route=>fail?route.fulfill({status:503,body:'{}'}):route.continue());
+ await page.goto(base);await page.locator('#survey-error').waitFor();assert.equal(await page.locator('#course-rows tr').count(),39);
+ fail=false;await page.locator('#survey-retry').click();await page.locator('#survey-status').filter({hasText:'464 respuestas'}).waitFor();
+ assert.equal(await page.locator('#survey-year option').count(),4);assert.equal(await page.locator('#survey-coverage tr').count(),13);
 }));
