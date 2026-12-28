@@ -47,11 +47,26 @@ try{
   await page.evaluate(()=>{document.activeElement.blur();window.scrollTo({top:0,left:0,behavior:'instant'});});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   await page.screenshot({path:'test-results/public-mobile.png'});
+  for(const width of [390,1440]){
+    await page.setViewportSize({width,height:900});
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));
+    assert.ok(Math.abs((await page.locator('.site-header').boundingBox()).y)<1);
+    for(const id of ['historial','muestras','metodologia']){
+      await page.locator(`.site-header nav a[href="#${id}"]`).click();
+      await page.waitForFunction(id=>{
+        const target=document.getElementById(id).getBoundingClientRect();
+        const header=document.querySelector('.site-header').getBoundingClientRect();
+        return target.top>=header.bottom-1&&target.top<header.bottom+90;
+      },id);
+    }
+    await page.screenshot({path:`test-results/public-menu-${width}.png`});
+  }
   assert.deepEqual(errors,[]);
   const receipt={status:'passed',checked_at:new Date().toISOString(),url:base,release:expected.version,
     dataset_version:actual.dataset_version,courses:39,subjects:4,enrollments:990,
     https_headers:'passed',public_routes:'passed',filters:'passed',course_detail:'passed',
-    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true};
+    accessibility_rules:'passed',mobile:'passed',failed_withdrawals:179,failed_without_B:103,E_enrollments:288,E_unique_people:256,csv_absent:true,practice_samples:3,versioned_module_cache:true,sticky_header:'passed',anchor_clearance:'passed'};
   writeFileSync('test-results/public-verification.json',JSON.stringify(receipt,null,2)+'\n');
   console.log(JSON.stringify(receipt));await context.close();
 }finally{await browser.close();}

@@ -309,3 +309,28 @@ test('returning visitors cannot reuse an unversioned module from an older schema
   assert.ok(moduleURLs.length>0&&moduleURLs.every(url=>url.searchParams.get('v')));
   assert.deepEqual(await page.locator('#student-states .state-metric strong').allTextContents(),['345','288','256']);
 }));
+
+test('header stays visible and anchors clear it on desktop and mobile',async t=>{
+  for(const width of [390,1440])await t.test(String(width),async()=>pageTest(async page=>{
+    await loaded(page);
+    await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));
+    const header=await page.locator('.site-header').boundingBox();assert.ok(Math.abs(header.y)<1);
+    for(const id of ['historial','muestras','metodologia']){
+      await page.locator(`.site-header a[href="#${id}"]`).click();
+      await page.waitForFunction(id=>{
+        const heading=document.getElementById(id).getBoundingClientRect();
+        const header=document.querySelector('.site-header').getBoundingClientRect();
+        return heading.top>=header.bottom-1&&heading.top<header.bottom+90;
+      },id);
+    }
+    await page.locator('.site-header nav a[href="#main"]').click();
+    assert.ok((await page.locator('.site-header').boundingBox()).y<1);
+  },{viewport:{width,height:900},reducedMotion:'reduce'}));
+});
+
+test('anchor clearance follows header height when layout changes',async()=>pageTest(async page=>{
+  await loaded(page);await page.setViewportSize({width:390,height:844});
+  await page.waitForFunction(()=>Math.abs(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height'))-document.querySelector('.site-header').getBoundingClientRect().height)<1);
+  await page.locator('.site-header a[href="#historial"]').click();
+  await page.waitForFunction(()=>document.getElementById('historial').getBoundingClientRect().top>=document.querySelector('.site-header').getBoundingClientRect().bottom);
+}));

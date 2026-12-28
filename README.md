@@ -5,7 +5,7 @@ Estadísticas del recorrido docente de **Alejandro García Lamazon en ISTEA**.
 **Sitio operativo:** [istea.itenaccion.com.ar](https://istea.itenaccion.com.ar/).
 La publicación de código en GitHub no despliega automáticamente esa instalación.
 
-La versión **2026.12.28.2** incorpora bajas y egreso sobre las etapas 1 a 4 del plan de mejoras.
+La versión **2026.12.28.3** fija la cabecera y el menú durante el desplazamiento. Los enlaces dejan los títulos visibles, con ajuste automático al tamaño de la pantalla. Incluye bajas y egreso sobre las etapas 1 a 4 del plan de mejoras.
 Conserva la captura del 26/12/2026: **39 cursos**, **37 comisiones coincidentes**,
 **990 inscripciones** y **740 estudiantes únicos**, entre 2020 y 2026.
 
@@ -131,11 +131,11 @@ PYTHON=.venv/bin/python npm run test:browser
 ```
 
 Con Chrome instalado puede usarse `BROWSER_EXECUTABLE_PATH` con su ejecutable.
-Las 70 pruebas automatizadas incluyen 29 de Python, 10 de JavaScript y 31 de
+Las 74 pruebas automatizadas incluyen 29 de Python, 10 de JavaScript y 35 de
 navegador. Las pruebas de navegador levantan la aplicación real con un documento público
 y conexión simulada a la base, exclusivamente en loopback. Comprueban carga,
 fallos, reintento, filtros, recuentos pequeños, ausencia de CSV, detalle, texto
-no confiable y móvil. Las pruebas de normalización usan ejemplos sintéticos.
+no confiable, móvil y navegación con cabecera fija. Las pruebas de normalización usan ejemplos sintéticos.
 La suite automatizada no se conecta a OCI ni al portal. GitHub Actions repite
 las comprobaciones y prueba autenticación TCP del lector con PostgreSQL nuevo.
 `scripts/verify_public_site.mjs URL_HTTPS_AUTORIZADA` permite comprobar por separado

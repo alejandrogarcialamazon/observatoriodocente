@@ -1,5 +1,5 @@
 'use strict';
-import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel, groupAreas, resultCategories} from './data.mjs?v=20261228-status2';
+import {validateDataset, filterCourses, summarize as summarizeData, hoursLabel, groupAreas, resultCategories} from './data.mjs?v=20261228-menu';
 const $ = id => document.getElementById(id);
 const nf = new Intl.NumberFormat('es-AR', {maximumFractionDigits:1});
 const fmt = n => n == null ? '—' : nf.format(n);
@@ -130,3 +130,9 @@ function updateNavigation(){
 }
 window.addEventListener('hashchange',updateNavigation);updateNavigation();
 loadRelease();loadDataset();
+
+const siteHeader=document.querySelector('.site-header');
+function measureHeader(){document.documentElement.style.setProperty('--header-height',Math.ceil(siteHeader.getBoundingClientRect().height)+'px');}
+measureHeader();
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(measureHeader).observe(siteHeader);
+window.addEventListener('resize',measureHeader);
